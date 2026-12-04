@@ -10,7 +10,7 @@ import { PortfolioNavigation } from './portfolio-navigation'
 import { ProjectShowcase } from './project-showcase'
 import { Timeline } from './timeline'
 
-/* === INICIO BOTÓN DEGRADADOS === */
+/* === INICIO BOTÓN GRANULADO === */
 function GradientToggle() {
   const [enabled, setEnabled] = useState(false)
   const removalTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
@@ -20,29 +20,8 @@ function GradientToggle() {
     return () => {
       if (removalTimer.current) clearTimeout(removalTimer.current)
       root.classList.remove('con-degradados', 'saliendo-degradados')
-      document.querySelectorAll<HTMLElement>('#inicio, #sobre-mi, #proyectos, #trayectoria, #contacto')
-        .forEach((section) => section.style.removeProperty('--gradient-parallax'))
     }
   }, [])
-
-  useEffect(() => {
-    if (!enabled || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
-    const sections = document.querySelectorAll<HTMLElement>('#inicio, #sobre-mi, #proyectos, #trayectoria, #contacto')
-    let frame = 0
-    const update = () => {
-      frame = 0
-      sections.forEach((section) => {
-        section.style.setProperty('--gradient-parallax', `${-section.getBoundingClientRect().top * 0.2}px`)
-      })
-    }
-    const onScroll = () => { if (!frame) frame = requestAnimationFrame(update) }
-    update()
-    window.addEventListener('scroll', onScroll, { passive: true })
-    return () => {
-      window.removeEventListener('scroll', onScroll)
-      if (frame) cancelAnimationFrame(frame)
-    }
-  }, [enabled])
 
   function toggle() {
     const root = document.documentElement
@@ -65,13 +44,13 @@ function GradientToggle() {
   return <button
     type="button"
     onClick={toggle}
-    aria-label="Probar degradados"
+    aria-label="Probar granulado"
     aria-pressed={enabled}
-    title="Probar degradados"
+    title="Probar granulado"
     style={{ position: 'fixed', right: 24, bottom: 24, zIndex: 70, width: 48, height: 48, display: 'grid', placeItems: 'center', border: '1px solid var(--cream)', borderRadius: '50%', background: enabled ? 'var(--coral)' : 'rgba(20,33,61,.82)', color: enabled ? 'var(--navy)' : 'var(--cream)', backdropFilter: 'blur(16px)', cursor: 'pointer', transition: 'background .6s, color .6s' }}
   ><Palette size={21} aria-hidden="true" /></button>
 }
-/* === FIN BOTÓN DEGRADADOS === */
+/* === FIN BOTÓN GRANULADO === */
 
 function SectionHeading({ eyebrow, title, subtitle }: { eyebrow: string; title: string; subtitle: string }) {
   return <div className="section-heading reveal"><span className="section-eyebrow">{eyebrow}</span><h2>{title}</h2><p>{subtitle}</p><span className="heading-line" aria-hidden="true" /></div>
@@ -86,6 +65,25 @@ export default function Portfolio() {
     }), { threshold: 0.08 })
     elements.forEach((element) => { element.classList.add('will-reveal'); observer.observe(element) })
     return () => observer.disconnect()
+  }, [])
+
+  useEffect(() => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    const sections = document.querySelectorAll<HTMLElement>('#inicio, #sobre-mi, #proyectos, #trayectoria, #contacto')
+    let frame = 0
+    const update = () => {
+      frame = 0
+      sections.forEach((section) => {
+        section.style.setProperty('--gradient-parallax', `${-section.getBoundingClientRect().top * 0.2}px`)
+      })
+    }
+    const onScroll = () => { if (!frame) frame = requestAnimationFrame(update) }
+    update()
+    window.addEventListener('scroll', onScroll, { passive: true })
+    return () => {
+      window.removeEventListener('scroll', onScroll)
+      if (frame) cancelAnimationFrame(frame)
+    }
   }, [])
 
   return <main>
