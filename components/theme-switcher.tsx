@@ -4,10 +4,9 @@
 import { Check, Palette } from 'lucide-react'
 import { useEffect, useRef, useState, type KeyboardEvent } from 'react'
 
-type Tema = 'noche' | 'bosque' | 'violeta'
+type Tema = 'noche' | 'bosque'
 
 const TEMAS: { id: Tema; nombre: string }[] = [
-  { id: 'violeta', nombre: 'Violeta' },
   { id: 'bosque', nombre: 'Bosque' },
   { id: 'noche', nombre: 'Noche' },
 ]

@@ -113,7 +113,7 @@ function ProjectActions({ project }: { project: Project }) {
 }
 
 export function ProjectShowcase() {
-  return <div className="project-showcase">{projects.map((project, index) => <article className="showcase-row reveal" key={project.titulo}>
+  return <div className="project-showcase">{projects.slice(0, 2).map((project, index) => <article className="showcase-row reveal" key={project.titulo}>
     <ProjectViewer project={project}/>
     <div className="showcase-info"><span className="showcase-number">PROYECTO DESTACADO <span> / 0{index + 1}</span></span><h3>{project.titulo}</h3><ProjectActions project={project}/><p className="showcase-description">{project.descripcion}</p><ul className="showcase-points">{project.puntos.map((punto) => <li key={punto}><Sparkles size={15} aria-hidden="true"/><span>{punto}</span></li>)}</ul><div className="showcase-technologies">{project.tecnologias.map(({ nombre, icono: Icon }) => <span key={nombre}><Icon size={14} aria-hidden="true"/>{nombre}</span>)}</div></div>
   </article>)}</div>

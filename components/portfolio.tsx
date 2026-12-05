@@ -1,6 +1,7 @@
 'use client'
 
 import { ArrowDown, ArrowUpRight, MapPin } from 'lucide-react'
+import Link from 'next/link'
 import { useEffect } from 'react'
 import { AboutGallery } from './about-gallery'
 import { ContactDetails } from './contact-details'
@@ -62,9 +63,9 @@ export default function Portfolio() {
 
     <section id="sobre-mi" className="light-section section"><div className="container"><SectionHeading eyebrow="UN POCO SOBRE MÍ" title="Sobre mí" subtitle="La persona detrás de las ideas."/><div className="about-grid"><div className="about-copy reveal"><span className="small-label">HOLA, QUÉ BUENO TENERTE ACÁ</span><h3>Detrás de cada idea,<br/><em>hay una historia.</em></h3><p>[Contá quién sos, qué te apasiona y cómo llegaste a hacer lo que hacés.]</p><p>[Compartí un poco sobre tu forma de trabajar, tus intereses y lo que te gustaría crear.]</p><a className="inline-link" href="#contacto">Conoceme un poco más <ArrowUpRight size={16}/></a></div><div className="photo-frame reveal"><div className="photo-placeholder"><span className="photo-monogram">[ ]</span><span>TU FOTOGRAFÍA AQUÍ</span></div><span className="photo-caption">UN GUSTO CONOCERTE <span>✳</span></span></div></div></div><AboutGallery/></section>
 
-    <section id="proyectos" className="dark-section section"><div className="container"><SectionHeading eyebrow="UNA SELECCIÓN DE MI TRABAJO" title="Proyectos" subtitle="Ideas que se convierten en experiencias."/><ProjectShowcase/><p className="section-footnote">Una selección para completar con tus propios proyectos.</p></div></section>
+    <section id="proyectos" className="dark-section section"><div className="container"><SectionHeading eyebrow="UNA SELECCIÓN DE MI TRABAJO" title="Proyectos" subtitle="Ideas que se convierten en experiencias."/><ProjectShowcase/><div className="section-more"><Link className="button button-outline" href="/proyectos">Ver más proyectos <ArrowUpRight size={16}/></Link></div><p className="section-footnote">Una selección para completar con tus propios proyectos.</p></div></section>
 
-    <section id="trayectoria" className="light-section section"><div className="container"><SectionHeading eyebrow="CADA PASO CUENTA" title="Trayectoria" subtitle="Mi recorrido y logros."/><Timeline/></div></section>
+    <section id="trayectoria" className="light-section section"><div className="container"><SectionHeading eyebrow="CADA PASO CUENTA" title="Trayectoria" subtitle="Mi recorrido y logros."/><Timeline/><div className="section-more"><Link className="button button-outline" href="/trayectoria">Ver más trayectoria <ArrowUpRight size={16}/></Link></div></div></section>
 
     <section id="contacto" className="contact dark-section section"><div className="container"><div className="section-heading contact-heading reveal"><h2>Hablemos, no seas tímido/a</h2><span className="heading-line" aria-hidden="true" /></div><div className="contact-layout"><ContactDetails/><ContactForm/></div></div></section>
     <footer className="footer dark-section">© 2026 [Mi nombre]. Todos los derechos reservados.</footer>
