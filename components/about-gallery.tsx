@@ -10,25 +10,27 @@ const photos = [
   { foto: '/gallery-curiosity.webp', palabra: 'CURIOSIDAD', alt: 'Vista del cielo a través de las hojas de los árboles' },
 ]
 
+const copies = [0, 1] as const
+
 export function AboutGallery() {
   const [activePhoto, setActivePhoto] = useState<number | null>(null)
 
-  return <div className="about-gallery" aria-label="Galería de valores">
-    <div className="about-gallery-track">
-      {photos.map(({ foto, palabra, alt }, index) => <button
-        className="about-gallery-photo"
-        type="button"
-        key={palabra}
-        aria-pressed={activePhoto === index}
-        onFocus={(event) => {
-          if (event.currentTarget.matches(':focus-visible')) event.currentTarget.scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'instant' })
-        }}
-        onClick={() => setActivePhoto((active) => active === index ? null : index)}
-      >
-        <img src={foto} alt={alt} loading="lazy" width={290} height={330} />
-        <span className="about-gallery-veil" aria-hidden="true" />
-        <span className="about-gallery-word">{palabra}</span>
-      </button>)}
+  return <div className="about-gallery" aria-label="Galería de valores" role="region">
+    <div className="about-gallery-track" data-paused={activePhoto !== null}>
+      {copies.map((copy) => <div className="about-gallery-group" key={copy} aria-hidden={copy === 1 || undefined}>
+        {photos.map(({ foto, palabra, alt }, index) => <button
+          className="about-gallery-photo"
+          type="button"
+          key={palabra}
+          tabIndex={copy === 1 ? -1 : undefined}
+          aria-pressed={activePhoto === index}
+          onClick={() => setActivePhoto((active) => active === index ? null : index)}
+        >
+          <img src={foto} alt={copy === 1 ? '' : alt} loading="lazy" width={290} height={330} />
+          <span className="about-gallery-veil" aria-hidden="true" />
+          <span className="about-gallery-word">{palabra}</span>
+        </button>)}
+      </div>)}
     </div>
   </div>
 }

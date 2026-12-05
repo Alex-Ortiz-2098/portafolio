@@ -1,56 +1,14 @@
 'use client'
 
-/* Para quitar la prueba, borrá el bloque BOTÓN DEGRADADOS y su <GradientToggle />; luego borrá el bloque DEGRADADOS de globals.css. */
-import { ArrowDown, ArrowUpRight, MapPin, Palette } from 'lucide-react'
-import { useEffect, useRef, useState } from 'react'
+import { ArrowDown, ArrowUpRight, MapPin } from 'lucide-react'
+import { useEffect } from 'react'
 import { AboutGallery } from './about-gallery'
 import { ContactDetails } from './contact-details'
 import { ContactForm } from './contact-form'
 import { PortfolioNavigation } from './portfolio-navigation'
 import { ProjectShowcase } from './project-showcase'
+import { ThemeSwitcher } from './theme-switcher'
 import { Timeline } from './timeline'
-
-/* === INICIO BOTÓN GRANULADO === */
-function GradientToggle() {
-  const [enabled, setEnabled] = useState(false)
-  const removalTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
-
-  useEffect(() => {
-    const root = document.documentElement
-    return () => {
-      if (removalTimer.current) clearTimeout(removalTimer.current)
-      root.classList.remove('con-degradados', 'saliendo-degradados')
-    }
-  }, [])
-
-  function toggle() {
-    const root = document.documentElement
-    if (removalTimer.current) clearTimeout(removalTimer.current)
-    if (!enabled) {
-      root.classList.remove('saliendo-degradados')
-      root.classList.add('con-degradados')
-      setEnabled(true)
-      return
-    }
-    setEnabled(false)
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      root.classList.remove('con-degradados', 'saliendo-degradados')
-    } else {
-      root.classList.add('saliendo-degradados')
-      removalTimer.current = setTimeout(() => root.classList.remove('con-degradados', 'saliendo-degradados'), 600)
-    }
-  }
-
-  return <button
-    type="button"
-    onClick={toggle}
-    aria-label="Probar granulado"
-    aria-pressed={enabled}
-    title="Probar granulado"
-    style={{ position: 'fixed', right: 24, bottom: 24, zIndex: 70, width: 48, height: 48, display: 'grid', placeItems: 'center', border: '1px solid var(--cream)', borderRadius: '50%', background: enabled ? 'var(--coral)' : 'rgba(20,33,61,.82)', color: enabled ? 'var(--navy)' : 'var(--cream)', backdropFilter: 'blur(16px)', cursor: 'pointer', transition: 'background .6s, color .6s' }}
-  ><Palette size={21} aria-hidden="true" /></button>
-}
-/* === FIN BOTÓN GRANULADO === */
 
 function SectionHeading({ eyebrow, title, subtitle }: { eyebrow: string; title: string; subtitle: string }) {
   return <div className="section-heading reveal"><span className="section-eyebrow">{eyebrow}</span><h2>{title}</h2><p>{subtitle}</p><span className="heading-line" aria-hidden="true" /></div>
@@ -87,7 +45,7 @@ export default function Portfolio() {
   }, [])
 
   return <main>
-    <GradientToggle />
+    <ThemeSwitcher />
     <PortfolioNavigation />
     <section id="inicio" className="hero dark-section">
       <div className="hero-glow" aria-hidden="true" />
