@@ -43,6 +43,7 @@ const projects: Project[] = [
 
 function ProjectViewer({ project, isActive, onRegisterRef }: { project: Project; isActive: boolean; onRegisterRef: (el: HTMLDivElement | null) => void }) {
   const viewerRef = useRef<HTMLDivElement>(null)
+  const monitorRef = useRef<HTMLDivElement>(null)
   const videoRef = useRef<HTMLVideoElement>(null)
   const cursorRef = useRef<HTMLDivElement>(null)
   const frameRef = useRef<number>(0)
@@ -64,9 +65,10 @@ function ProjectViewer({ project, isActive, onRegisterRef }: { project: Project;
     if (resetTimerRef.current) clearTimeout(resetTimerRef.current)
   }, [])
 
-  /* === INICIO PARCHE 3 === */
+  /* === INICIO PARCHE 4 === */
   useEffect(() => {
     const video = videoRef.current
+    const monitor = monitorRef.current
     if (playDelayRef.current) { clearTimeout(playDelayRef.current); playDelayRef.current = null }
     if (resetTimerRef.current) { clearTimeout(resetTimerRef.current); resetTimerRef.current = null }
 
@@ -80,19 +82,40 @@ function ProjectViewer({ project, isActive, onRegisterRef }: { project: Project;
         resetTimerRef.current = setTimeout(() => {
           video.currentTime = 0
           setExiting(false)
-        }, reduced ? 0 : 400)
+        }, reduced ? 0 : 600)
       }
       return
     }
 
     setExiting(false)
-    if (video && project.video && !manualPausedRef.current && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    if (!video || !project.video || manualPausedRef.current || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      return
+    }
+
+    let triggered = false
+    let fallbackTimer: ReturnType<typeof setTimeout> | null = null
+    const schedulePlay = () => {
+      if (triggered) return
+      triggered = true
+      if (fallbackTimer) { clearTimeout(fallbackTimer); fallbackTimer = null }
+      if (monitor) monitor.removeEventListener('transitionend', onTransitionEnd)
       playDelayRef.current = setTimeout(() => {
         if (!manualPausedRef.current) video.play().catch(() => {})
-      }, 600)
+      }, 250)
+    }
+    const onTransitionEnd = (e: TransitionEvent) => {
+      if (e.propertyName === 'transform') schedulePlay()
+    }
+    if (monitor) monitor.addEventListener('transitionend', onTransitionEnd)
+    fallbackTimer = setTimeout(schedulePlay, 1500)
+
+    return () => {
+      if (monitor) monitor.removeEventListener('transitionend', onTransitionEnd)
+      if (fallbackTimer) clearTimeout(fallbackTimer)
+      if (playDelayRef.current) { clearTimeout(playDelayRef.current); playDelayRef.current = null }
     }
   }, [isActive, project.video])
-  /* === FIN PARCHE 3 === */
+  /* === FIN PARCHE 4 === */
 
   useEffect(() => {
     const el = viewerRef.current
@@ -186,7 +209,7 @@ function ProjectViewer({ project, isActive, onRegisterRef }: { project: Project;
   return <div className={`project-viewer viewer-${project.degradado}${playing ? ' is-playing' : ''}${isActive ? ' activo' : ''}`} ref={(el) => { viewerRef.current = el; onRegisterRef(el) }} onPointerEnter={enterViewer} onPointerMove={moveCursor} onPointerLeave={leaveViewer}>
     <div className="viewer-panel">
       <div className="viewer-title"><span>PROYECTO SELECCIONADO</span><h3><em>{project.subtitulo}.</em></h3></div>
-      <div className="monitor-wrap"><div className="project-monitor"><div className="monitor-bar"><span/><span/><span/><i>Vista previa</i></div><div className="monitor-screen"><img src={project.imagen} alt={`Imagen de muestra para ${project.titulo}`} />{project.video && <video ref={videoRef} className={`${videoVisible ? 'is-visible' : ''}${exiting ? ' is-exiting' : ''}`} src={project.video} poster={project.imagen} muted loop playsInline preload={preloadAuto ? 'auto' : 'metadata'} aria-hidden="true" onPlaying={() => { setPlaying(true); setVideoVisible(true) }} onPause={() => setPlaying(false)} />}</div></div></div>
+      <div className="monitor-wrap"><div ref={monitorRef} className="project-monitor"><div className="monitor-bar"><span/><span/><span/><i>Vista previa</i></div><div className="monitor-screen"><img src={project.imagen} alt={`Imagen de muestra para ${project.titulo}`} />{project.video && <video ref={videoRef} className={`${videoVisible ? 'video-visible' : ''}${exiting ? ' video-exiting' : ''}`} src={project.video} poster={project.imagen} muted loop playsInline preload={preloadAuto ? 'auto' : 'metadata'} aria-hidden="true" onPlaying={() => { setPlaying(true); setVideoVisible(true) }} onPause={() => setPlaying(false)} />}</div></div></div>
       {project.video && <button type="button" className="viewer-play-toggle" onClick={handlePlayPauseClick} aria-label={playing ? `Pausar video de ${project.titulo}` : `Reproducir video de ${project.titulo}`} aria-pressed={playing}>{playing ? <Pause size={14} aria-hidden="true" /> : <Play size={14} aria-hidden="true" />}</button>}
     </div>
     <div ref={cursorRef} className="viewer-cursor" aria-hidden="true"><div className="cursor-disc"><Eye size={21}/><svg className="cursor-text" viewBox="0 0 100 100"><defs><path id={pathId} d="M 50, 50 m -34, 0 a 34,34 0 1,1 68,0 a 34,34 0 1,1 -68,0" /></defs><text><textPath href={`#${pathId}`}>VER DETALLES · VER DETALLES · </textPath></text></svg></div></div>

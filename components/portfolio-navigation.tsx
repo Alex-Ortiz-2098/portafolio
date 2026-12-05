@@ -226,12 +226,13 @@ export function PortfolioNavigation() {
       {links.map(([id, label]) => <a
         key={id}
         href={`#${id}`}
+        data-nav-id={id}
         className={`mobile-bottom-item${active === id ? ' active' : ''}`}
         aria-current={active === id ? 'page' : undefined}
         onClick={(e) => handleMobileClick(e, id)}
       >
         <span className="mobile-bottom-icon-wrap" aria-hidden="true"><NavIcon id={id} size={22} className="mobile-bottom-icon" /></span>
-        <span className="mobile-bottom-label-wrap"><span className="mobile-bottom-label">{label}</span></span>
+        <span className="mobile-bottom-label">{label}</span>
       </a>)}
     </nav>
     {/* === FIN NAV MÓVIL === */}
