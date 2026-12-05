@@ -41,39 +41,88 @@ const projects: Project[] = [
   },
 ]
 
-function ProjectViewer({ project, isActive, onToggle, onLeaveViewport }: { project: Project; isActive: boolean; onToggle: () => void; onLeaveViewport: () => void }) {
+function ProjectViewer({ project, isActive, onRegisterRef }: { project: Project; isActive: boolean; onRegisterRef: (el: HTMLDivElement | null) => void }) {
   const viewerRef = useRef<HTMLDivElement>(null)
   const videoRef = useRef<HTMLVideoElement>(null)
   const cursorRef = useRef<HTMLDivElement>(null)
   const frameRef = useRef<number>(0)
   const pointerRef = useRef({ x: 0, y: 0, currentX: 0, currentY: 0 })
   const [playing, setPlaying] = useState(false)
+  /* === INICIO PARCHE 3 === */
+  const [videoVisible, setVideoVisible] = useState(false)
+  const [exiting, setExiting] = useState(false)
+  const manualPausedRef = useRef(false)
+  const playDelayRef = useRef<ReturnType<typeof setTimeout> | null>(null)
+  const resetTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
+  /* === FIN PARCHE 3 === */
+  const [preloadAuto, setPreloadAuto] = useState(false)
   const pathId = `cursor-path-${useId().replace(/:/g, '')}`
 
-  useEffect(() => () => cancelAnimationFrame(frameRef.current), [])
+  useEffect(() => () => {
+    cancelAnimationFrame(frameRef.current)
+    if (playDelayRef.current) clearTimeout(playDelayRef.current)
+    if (resetTimerRef.current) clearTimeout(resetTimerRef.current)
+  }, [])
 
-  /* === INICIO VISOR MÓVIL === */
+  /* === INICIO PARCHE 3 === */
   useEffect(() => {
-    if (!isActive && videoRef.current) {
-      videoRef.current.pause()
-      videoRef.current.currentTime = 0
+    const video = videoRef.current
+    if (playDelayRef.current) { clearTimeout(playDelayRef.current); playDelayRef.current = null }
+    if (resetTimerRef.current) { clearTimeout(resetTimerRef.current); resetTimerRef.current = null }
+
+    if (!isActive) {
+      manualPausedRef.current = false
+      if (video) {
+        video.pause()
+        setExiting(true)
+        setVideoVisible(false)
+        const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+        resetTimerRef.current = setTimeout(() => {
+          video.currentTime = 0
+          setExiting(false)
+        }, reduced ? 0 : 400)
+      }
+      return
     }
-  }, [isActive])
+
+    setExiting(false)
+    if (video && project.video && !manualPausedRef.current && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      playDelayRef.current = setTimeout(() => {
+        if (!manualPausedRef.current) video.play().catch(() => {})
+      }, 600)
+    }
+  }, [isActive, project.video])
+  /* === FIN PARCHE 3 === */
 
   useEffect(() => {
     const el = viewerRef.current
-    if (!el) return
-    const observer = new IntersectionObserver(
+    if (!el || !project.video) return
+    const preloadObs = new IntersectionObserver(
       (entries) => {
-        entries.forEach((entry) => {
-          if (!entry.isIntersecting) onLeaveViewport()
-        })
+        if (entries.some((e) => e.isIntersecting)) {
+          setPreloadAuto(true)
+          preloadObs.disconnect()
+        }
       },
-      { threshold: 0.25 }
+      { rootMargin: '100% 0px' }
     )
-    observer.observe(el)
-    return () => observer.disconnect()
-  }, [onLeaveViewport])
+    preloadObs.observe(el)
+    return () => preloadObs.disconnect()
+  }, [project.video])
+
+  useEffect(() => {
+    const onVisibility = () => {
+      const video = videoRef.current
+      if (!video || !project.video) return
+      if (document.hidden) {
+        video.pause()
+      } else if (isActive && !manualPausedRef.current && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        video.play().catch(() => {})
+      }
+    }
+    document.addEventListener('visibilitychange', onVisibility)
+    return () => document.removeEventListener('visibilitychange', onVisibility)
+  }, [isActive, project.video])
   /* === FIN VISOR MÓVIL === */
 
   function moveCursor(event: React.PointerEvent<HTMLDivElement>) {
@@ -107,35 +156,38 @@ function ProjectViewer({ project, isActive, onToggle, onLeaveViewport }: { proje
     if (video) { video.pause(); video.currentTime = 0 }
   }
 
-  /* === INICIO VISOR MÓVIL === */
-  function handleActivateClick(event: React.MouseEvent<HTMLElement>) {
+  /* === INICIO PARCHE 3 === */
+  function handlePlayPauseClick(event: React.MouseEvent<HTMLButtonElement>) {
     event.stopPropagation()
     const video = videoRef.current
-    if (isActive) {
-      if (video) { video.pause(); video.currentTime = 0 }
-      onToggle()
+    if (!video) return
+    if (playDelayRef.current) { clearTimeout(playDelayRef.current); playDelayRef.current = null }
+    if (!video.paused) {
+      manualPausedRef.current = true
+      video.pause()
+      setExiting(false)
+      setVideoVisible(false)
       return
     }
-    onToggle()
-    if (video && project.video) {
-      const p = video.play()
-      if (p && typeof p.then === 'function') {
-        p.then(() => {
-          window.dispatchEvent(new CustomEvent('portfolio-debug-video', { detail: 'ok' }))
-        }).catch((err: unknown) => {
-          const msg = err instanceof Error ? err.message : String(err)
-          window.dispatchEvent(new CustomEvent('portfolio-debug-video', { detail: msg }))
-        })
-      }
+    manualPausedRef.current = false
+    setExiting(false)
+    const p = video.play()
+    if (p && typeof p.then === 'function') {
+      p.then(() => {
+        window.dispatchEvent(new CustomEvent('portfolio-debug-video', { detail: 'ok' }))
+      }).catch((err: unknown) => {
+        const msg = err instanceof Error ? err.message : String(err)
+        window.dispatchEvent(new CustomEvent('portfolio-debug-video', { detail: msg }))
+      })
     }
   }
-  /* === FIN VISOR MÓVIL === */
+  /* === FIN PARCHE 3 === */
 
-  return <div className={`project-viewer viewer-${project.degradado}${playing ? ' is-playing' : ''}${isActive ? ' activo' : ''}`} ref={viewerRef} onPointerEnter={enterViewer} onPointerMove={moveCursor} onPointerLeave={leaveViewer} onClick={handleActivateClick}>
+  return <div className={`project-viewer viewer-${project.degradado}${playing ? ' is-playing' : ''}${isActive ? ' activo' : ''}`} ref={(el) => { viewerRef.current = el; onRegisterRef(el) }} onPointerEnter={enterViewer} onPointerMove={moveCursor} onPointerLeave={leaveViewer}>
     <div className="viewer-panel">
       <div className="viewer-title"><span>PROYECTO SELECCIONADO</span><h3><em>{project.subtitulo}.</em></h3></div>
-      <div className="monitor-wrap"><div className="project-monitor"><div className="monitor-bar"><span/><span/><span/><i>Vista previa</i></div><div className="monitor-screen"><img src={project.imagen} alt={`Imagen de muestra para ${project.titulo}`} />{project.video && <video ref={videoRef} className={playing ? 'is-playing' : ''} src={project.video} poster={project.imagen} muted loop playsInline preload="metadata" aria-hidden="true" onPlay={() => setPlaying(true)} onPause={() => setPlaying(false)} />}</div></div></div>
-      {project.video && <button type="button" className="viewer-play-toggle" onClick={handleActivateClick} aria-label={isActive ? `Pausar video de ${project.titulo}` : `Reproducir video de ${project.titulo}`} aria-pressed={isActive}>{isActive ? <Pause size={18} aria-hidden="true" /> : <Play size={18} aria-hidden="true" />}</button>}
+      <div className="monitor-wrap"><div className="project-monitor"><div className="monitor-bar"><span/><span/><span/><i>Vista previa</i></div><div className="monitor-screen"><img src={project.imagen} alt={`Imagen de muestra para ${project.titulo}`} />{project.video && <video ref={videoRef} className={`${videoVisible ? 'is-visible' : ''}${exiting ? ' is-exiting' : ''}`} src={project.video} poster={project.imagen} muted loop playsInline preload={preloadAuto ? 'auto' : 'metadata'} aria-hidden="true" onPlaying={() => { setPlaying(true); setVideoVisible(true) }} onPause={() => setPlaying(false)} />}</div></div></div>
+      {project.video && <button type="button" className="viewer-play-toggle" onClick={handlePlayPauseClick} aria-label={playing ? `Pausar video de ${project.titulo}` : `Reproducir video de ${project.titulo}`} aria-pressed={playing}>{playing ? <Pause size={14} aria-hidden="true" /> : <Play size={14} aria-hidden="true" />}</button>}
     </div>
     <div ref={cursorRef} className="viewer-cursor" aria-hidden="true"><div className="cursor-disc"><Eye size={21}/><svg className="cursor-text" viewBox="0 0 100 100"><defs><path id={pathId} d="M 50, 50 m -34, 0 a 34,34 0 1,1 68,0 a 34,34 0 1,1 -68,0" /></defs><text><textPath href={`#${pathId}`}>VER DETALLES · VER DETALLES · </textPath></text></svg></div></div>
   </div>
@@ -147,12 +199,64 @@ function ProjectActions({ project }: { project: Project }) {
 
 export function ProjectShowcase() {
   const [activeIndex, setActiveIndex] = useState<number | null>(null)
+  const viewerElsRef = useRef<(HTMLDivElement | null)[]>([])
+  const ratiosRef = useRef<number[]>([])
+
+  useEffect(() => {
+    const els = viewerElsRef.current.filter(Boolean) as HTMLDivElement[]
+    if (els.length === 0) return
+    let activateTimer: ReturnType<typeof setTimeout> | null = null
+    let deactivateTimer: ReturnType<typeof setTimeout> | null = null
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          const idx = viewerElsRef.current.indexOf(entry.target as HTMLDivElement)
+          if (idx !== -1) ratiosRef.current[idx] = entry.intersectionRatio
+        })
+        let bestIdx = -1
+        let bestRatio = 0.6
+        ratiosRef.current.forEach((r, idx) => {
+          if (r >= bestRatio) { bestRatio = r; bestIdx = idx }
+        })
+        if (bestIdx !== -1) {
+          if (deactivateTimer) { clearTimeout(deactivateTimer); deactivateTimer = null }
+          if (!activateTimer) {
+            activateTimer = setTimeout(() => {
+              activateTimer = null
+              let currentBest = -1
+              let currentBestRatio = 0.6
+              ratiosRef.current.forEach((r, idx) => {
+                if (r >= currentBestRatio) { currentBestRatio = r; currentBest = idx }
+              })
+              if (currentBest !== -1) setActiveIndex(currentBest)
+            }, 350)
+          }
+        } else {
+          if (activateTimer) { clearTimeout(activateTimer); activateTimer = null }
+          if (!deactivateTimer) {
+            deactivateTimer = setTimeout(() => {
+              deactivateTimer = null
+              setActiveIndex((prev) => (prev !== null && (ratiosRef.current[prev] ?? 0) < 0.4 ? null : prev))
+            }, 150)
+          }
+        }
+      },
+      { threshold: [0, 0.4, 0.6, 1] }
+    )
+    els.forEach((el) => observer.observe(el))
+    return () => {
+      observer.disconnect()
+      if (activateTimer) clearTimeout(activateTimer)
+      if (deactivateTimer) clearTimeout(deactivateTimer)
+    }
+  }, [])
+
   return <div className="project-showcase">{projects.slice(0, 2).map((project, index) => <article className="showcase-row reveal" key={project.titulo}>
     <ProjectViewer
       project={project}
       isActive={activeIndex === index}
-      onToggle={() => setActiveIndex((prev) => (prev === index ? null : index))}
-      onLeaveViewport={() => setActiveIndex((prev) => (prev === index ? null : prev))}
+      onRegisterRef={(el) => { viewerElsRef.current[index] = el }}
     />
     <div className="showcase-info"><span className="showcase-number">PROYECTO DESTACADO <span> / 0{index + 1}</span></span><h3>{project.titulo}</h3><ProjectActions project={project}/><p className="showcase-description">{project.descripcion}</p><ul className="showcase-points">{project.puntos.map((punto) => <li key={punto}><Sparkles size={15} aria-hidden="true"/><span>{punto}</span></li>)}</ul><div className="showcase-technologies">{project.tecnologias.map(({ nombre, icono: Icon }) => <span key={nombre}><Icon size={14} aria-hidden="true"/>{nombre}</span>)}</div></div>
   </article>)}</div>

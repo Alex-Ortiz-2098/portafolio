@@ -113,9 +113,34 @@ export function PortfolioNavigation() {
   }, [])
   /* === FIN NAV MÓVIL === */
 
+  /* === INICIO PARCHE 3 === */
   useEffect(() => {
+    const detectActive = () => {
+      if (autoScrollingRef.current) return
+      if (window.scrollY < 120) {
+        setActive('inicio')
+        return
+      }
+      if (window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 4) {
+        setActive('contacto')
+        return
+      }
+      const center = window.innerHeight * 0.4
+      for (const [id] of links) {
+        const el = document.getElementById(id)
+        if (!el) continue
+        const rect = el.getBoundingClientRect()
+        if (rect.top <= center && rect.bottom >= center) {
+          setActive(id)
+          return
+        }
+      }
+    }
+
     const observer = new IntersectionObserver((entries) => {
       if (autoScrollingRef.current) return
+      if (window.scrollY < 120) { setActive('inicio'); return }
+      if (window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 4) { setActive('contacto'); return }
       entries.forEach((entry) => {
         if (entry.isIntersecting) setActive(entry.target.id)
       })
@@ -124,8 +149,17 @@ export function PortfolioNavigation() {
       const section = document.getElementById(id)
       if (section) observer.observe(section)
     })
-    return () => observer.disconnect()
+
+    detectActive()
+    window.addEventListener('load', detectActive)
+    window.addEventListener('scroll', detectActive, { passive: true })
+    return () => {
+      observer.disconnect()
+      window.removeEventListener('load', detectActive)
+      window.removeEventListener('scroll', detectActive)
+    }
   }, [])
+  /* === FIN PARCHE 3 === */
 
   /* === INICIO NAV MÓVIL SCROLL === */
   function handleMobileClick(e: React.MouseEvent<HTMLAnchorElement>, id: string) {
@@ -197,7 +231,7 @@ export function PortfolioNavigation() {
         onClick={(e) => handleMobileClick(e, id)}
       >
         <span className="mobile-bottom-icon-wrap" aria-hidden="true"><NavIcon id={id} size={22} className="mobile-bottom-icon" /></span>
-        <span className="mobile-bottom-label">{label}</span>
+        <span className="mobile-bottom-label-wrap"><span className="mobile-bottom-label">{label}</span></span>
       </a>)}
     </nav>
     {/* === FIN NAV MÓVIL === */}
