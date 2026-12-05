@@ -41,17 +41,40 @@ const projects: Project[] = [
   },
 ]
 
-function ProjectViewer({ project }: { project: Project }) {
+function ProjectViewer({ project, isActive, onToggle, onLeaveViewport }: { project: Project; isActive: boolean; onToggle: () => void; onLeaveViewport: () => void }) {
   const viewerRef = useRef<HTMLDivElement>(null)
   const videoRef = useRef<HTMLVideoElement>(null)
   const cursorRef = useRef<HTMLDivElement>(null)
   const frameRef = useRef<number>(0)
   const pointerRef = useRef({ x: 0, y: 0, currentX: 0, currentY: 0 })
   const [playing, setPlaying] = useState(false)
-  const [active, setActive] = useState(false)
   const pathId = `cursor-path-${useId().replace(/:/g, '')}`
 
   useEffect(() => () => cancelAnimationFrame(frameRef.current), [])
+
+  /* === INICIO VISOR MÓVIL === */
+  useEffect(() => {
+    if (!isActive && videoRef.current) {
+      videoRef.current.pause()
+      videoRef.current.currentTime = 0
+    }
+  }, [isActive])
+
+  useEffect(() => {
+    const el = viewerRef.current
+    if (!el) return
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (!entry.isIntersecting) onLeaveViewport()
+        })
+      },
+      { threshold: 0.25 }
+    )
+    observer.observe(el)
+    return () => observer.disconnect()
+  }, [onLeaveViewport])
+  /* === FIN VISOR MÓVIL === */
 
   function moveCursor(event: React.PointerEvent<HTMLDivElement>) {
     if (event.pointerType !== 'mouse' || !window.matchMedia('(hover: hover) and (pointer: fine)').matches) return
@@ -84,25 +107,35 @@ function ProjectViewer({ project }: { project: Project }) {
     if (video) { video.pause(); video.currentTime = 0 }
   }
 
-  function toggleVideo(event: React.MouseEvent<HTMLButtonElement>) {
+  /* === INICIO VISOR MÓVIL === */
+  function handleActivateClick(event: React.MouseEvent<HTMLElement>) {
     event.stopPropagation()
     const video = videoRef.current
-    if (!video) return
-    if (active || !video.paused) {
-      setActive(false)
-      video.pause()
-      video.currentTime = 0
+    if (isActive) {
+      if (video) { video.pause(); video.currentTime = 0 }
+      onToggle()
       return
     }
-    setActive(true)
-    video.play().catch(() => {})
+    onToggle()
+    if (video && project.video) {
+      const p = video.play()
+      if (p && typeof p.then === 'function') {
+        p.then(() => {
+          window.dispatchEvent(new CustomEvent('portfolio-debug-video', { detail: 'ok' }))
+        }).catch((err: unknown) => {
+          const msg = err instanceof Error ? err.message : String(err)
+          window.dispatchEvent(new CustomEvent('portfolio-debug-video', { detail: msg }))
+        })
+      }
+    }
   }
+  /* === FIN VISOR MÓVIL === */
 
-  return <div className={`project-viewer viewer-${project.degradado}${playing ? ' is-playing' : ''}${active ? ' is-active' : ''}`} ref={viewerRef} onPointerEnter={enterViewer} onPointerMove={moveCursor} onPointerLeave={leaveViewer}>
+  return <div className={`project-viewer viewer-${project.degradado}${playing ? ' is-playing' : ''}${isActive ? ' activo' : ''}`} ref={viewerRef} onPointerEnter={enterViewer} onPointerMove={moveCursor} onPointerLeave={leaveViewer} onClick={handleActivateClick}>
     <div className="viewer-panel">
       <div className="viewer-title"><span>PROYECTO SELECCIONADO</span><h3><em>{project.subtitulo}.</em></h3></div>
-      <div className="monitor-wrap"><div className="project-monitor"><div className="monitor-bar"><span/><span/><span/><i>Vista previa</i></div><div className="monitor-screen"><img src={project.imagen} alt={`Imagen de muestra para ${project.titulo}`} />{project.video && <video ref={videoRef} className={playing ? 'is-playing' : ''} src={project.video} muted loop playsInline preload="auto" aria-hidden="true" onPlay={() => setPlaying(true)} onPause={() => setPlaying(false)} />}</div></div></div>
-      {project.video && <button type="button" className="viewer-play-toggle" onClick={toggleVideo} aria-label={active ? `Pausar video de ${project.titulo}` : `Reproducir video de ${project.titulo}`} aria-pressed={active}>{active ? <Pause size={16} aria-hidden="true" /> : <Play size={16} aria-hidden="true" />}</button>}
+      <div className="monitor-wrap"><div className="project-monitor"><div className="monitor-bar"><span/><span/><span/><i>Vista previa</i></div><div className="monitor-screen"><img src={project.imagen} alt={`Imagen de muestra para ${project.titulo}`} />{project.video && <video ref={videoRef} className={playing ? 'is-playing' : ''} src={project.video} poster={project.imagen} muted loop playsInline preload="metadata" aria-hidden="true" onPlay={() => setPlaying(true)} onPause={() => setPlaying(false)} />}</div></div></div>
+      {project.video && <button type="button" className="viewer-play-toggle" onClick={handleActivateClick} aria-label={isActive ? `Pausar video de ${project.titulo}` : `Reproducir video de ${project.titulo}`} aria-pressed={isActive}>{isActive ? <Pause size={18} aria-hidden="true" /> : <Play size={18} aria-hidden="true" />}</button>}
     </div>
     <div ref={cursorRef} className="viewer-cursor" aria-hidden="true"><div className="cursor-disc"><Eye size={21}/><svg className="cursor-text" viewBox="0 0 100 100"><defs><path id={pathId} d="M 50, 50 m -34, 0 a 34,34 0 1,1 68,0 a 34,34 0 1,1 -68,0" /></defs><text><textPath href={`#${pathId}`}>VER DETALLES · VER DETALLES · </textPath></text></svg></div></div>
   </div>
@@ -113,8 +146,14 @@ function ProjectActions({ project }: { project: Project }) {
 }
 
 export function ProjectShowcase() {
+  const [activeIndex, setActiveIndex] = useState<number | null>(null)
   return <div className="project-showcase">{projects.slice(0, 2).map((project, index) => <article className="showcase-row reveal" key={project.titulo}>
-    <ProjectViewer project={project}/>
+    <ProjectViewer
+      project={project}
+      isActive={activeIndex === index}
+      onToggle={() => setActiveIndex((prev) => (prev === index ? null : index))}
+      onLeaveViewport={() => setActiveIndex((prev) => (prev === index ? null : prev))}
+    />
     <div className="showcase-info"><span className="showcase-number">PROYECTO DESTACADO <span> / 0{index + 1}</span></span><h3>{project.titulo}</h3><ProjectActions project={project}/><p className="showcase-description">{project.descripcion}</p><ul className="showcase-points">{project.puntos.map((punto) => <li key={punto}><Sparkles size={15} aria-hidden="true"/><span>{punto}</span></li>)}</ul><div className="showcase-technologies">{project.tecnologias.map(({ nombre, icono: Icon }) => <span key={nombre}><Icon size={14} aria-hidden="true"/>{nombre}</span>)}</div></div>
   </article>)}</div>
 }

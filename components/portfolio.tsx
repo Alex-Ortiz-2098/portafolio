@@ -2,7 +2,7 @@
 
 import { ArrowDown, ArrowUpRight, MapPin } from 'lucide-react'
 import Link from 'next/link'
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import { AboutGallery } from './about-gallery'
 import { ContactDetails } from './contact-details'
 import { ContactForm } from './contact-form'
@@ -14,6 +14,91 @@ import { Timeline } from './timeline'
 function SectionHeading({ eyebrow, title, subtitle }: { eyebrow: string; title: string; subtitle: string }) {
   return <div className="section-heading reveal"><span className="section-eyebrow">{eyebrow}</span><h2>{title}</h2><p>{subtitle}</p><span className="heading-line" aria-hidden="true" /></div>
 }
+
+/* === INICIO DIAGNÓSTICO === */
+function DebugOverlay() {
+  const [enabled, setEnabled] = useState(false)
+  const [info, setInfo] = useState({
+    width: 0,
+    reduced: false,
+    hover: false,
+    coarse: false,
+    mobile: false,
+    activo: 'no',
+    lastEvent: '-',
+    lastError: '-',
+    videoPlay: '-',
+    transform: '-',
+  })
+
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search)
+    if (params.get('debug') !== '1') return
+    setEnabled(true)
+
+    const refresh = () => {
+      const viewer = document.querySelector('.project-viewer.activo')
+      const mockup = document.querySelector('.project-monitor')
+      setInfo((prev) => ({
+        ...prev,
+        width: window.innerWidth,
+        reduced: window.matchMedia('(prefers-reduced-motion: reduce)').matches,
+        hover: window.matchMedia('(hover: hover)').matches,
+        coarse: window.matchMedia('(pointer: coarse)').matches,
+        mobile: window.matchMedia('(max-width: 1023px)').matches,
+        activo: viewer ? 'sí' : 'no',
+        transform: mockup ? getComputedStyle(mockup).transform : '-',
+      }))
+    }
+
+    const onEvent = (e: Event) => {
+      const target = e.target as HTMLElement | null
+      const desc = target ? `${target.tagName.toLowerCase()}${target.className ? '.' + String(target.className).split(' ')[0] : ''}` : '-'
+      setInfo((prev) => ({ ...prev, lastEvent: `${e.type} -> ${desc}` }))
+      setTimeout(refresh, 50)
+    }
+    const onError = (msg: string | Event) => {
+      setInfo((prev) => ({ ...prev, lastError: String(msg) }))
+    }
+    const onRejection = (e: PromiseRejectionEvent) => {
+      setInfo((prev) => ({ ...prev, lastError: String(e.reason) }))
+    }
+    const onVideoDebug = (e: Event) => {
+      const detail = (e as CustomEvent<string>).detail
+      setInfo((prev) => ({ ...prev, videoPlay: detail || '-' }))
+    }
+
+    refresh()
+    window.addEventListener('resize', refresh)
+    document.addEventListener('click', onEvent, true)
+    document.addEventListener('touchstart', onEvent, { passive: true, capture: true })
+    window.addEventListener('error', onError)
+    window.addEventListener('unhandledrejection', onRejection)
+    window.addEventListener('portfolio-debug-video', onVideoDebug)
+
+    return () => {
+      window.removeEventListener('resize', refresh)
+      document.removeEventListener('click', onEvent, true)
+      document.removeEventListener('touchstart', onEvent, true)
+      window.removeEventListener('error', onError)
+      window.removeEventListener('unhandledrejection', onRejection)
+      window.removeEventListener('portfolio-debug-video', onVideoDebug)
+    }
+  }, [])
+
+  if (!enabled) return null
+
+  return (
+    <div style={{ position: 'fixed', top: 8, left: 8, right: 8, zIndex: 9999, pointerEvents: 'none', padding: '8px 10px', borderRadius: 8, background: 'rgba(0,0,0,.82)', color: '#fff', fontFamily: 'monospace', fontSize: 10, lineHeight: 1.45 }}>
+      <div>w:{info.width} | reduced:{String(info.reduced)} | hover:{String(info.hover)} | coarse:{String(info.coarse)} | max1023:{String(info.mobile)}</div>
+      <div>visor.activo: {info.activo} | video.play: {info.videoPlay}</div>
+      <div>event: {info.lastEvent}</div>
+      <div>error: {info.lastError}</div>
+      <div>transform: {info.transform}</div>
+    </div>
+  )
+}
+/* === FIN DIAGNÓSTICO === */
 
 export default function Portfolio() {
   useEffect(() => {
@@ -46,6 +131,7 @@ export default function Portfolio() {
   }, [])
 
   return <main>
+    <DebugOverlay />
     <ThemeSwitcher />
     <PortfolioNavigation />
     <section id="inicio" className="hero dark-section">

@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 
 /* === INICIO NAV MÓVIL === */
 const OCULTAR_AL_SCROLLEAR = false
@@ -27,9 +27,62 @@ const links = [
 
 export function PortfolioNavigation() {
   const [active, setActive] = useState('inicio')
+  /* === INICIO NAV PROXIMIDAD === */
+  const desktopNavRef = useRef<HTMLElement>(null)
+  const [expanded, setExpanded] = useState(false)
+  const collapseTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
+  const normalRectRef = useRef<{ left: number; top: number; right: number; bottom: number } | null>(null)
+
+  useEffect(() => {
+    const mq = window.matchMedia('(min-width: 1024px) and (hover: hover)')
+    if (!mq.matches) return
+
+    const measure = () => {
+      const el = desktopNavRef.current
+      if (!el) return
+      const w = el.offsetWidth
+      const h = el.offsetHeight
+      const top = el.offsetTop
+      const left = (window.innerWidth - w) / 2
+      normalRectRef.current = { left, top, right: left + w, bottom: top + h }
+    }
+    measure()
+    window.addEventListener('resize', measure)
+
+    const onPointerMove = (e: PointerEvent) => {
+      const rect = normalRectRef.current
+      if (!rect) return
+      const dx = Math.max(rect.left - e.clientX, 0, e.clientX - rect.right)
+      const dy = Math.max(rect.top - e.clientY, 0, e.clientY - rect.bottom)
+      const dist = Math.hypot(dx, dy)
+      if (dist < 90) {
+        if (collapseTimer.current) { clearTimeout(collapseTimer.current); collapseTimer.current = null }
+        setExpanded(true)
+      } else if (!collapseTimer.current) {
+        collapseTimer.current = setTimeout(() => { setExpanded(false); collapseTimer.current = null }, 400)
+      }
+    }
+    const onPointerLeave = () => {
+      if (collapseTimer.current) clearTimeout(collapseTimer.current)
+      collapseTimer.current = setTimeout(() => { setExpanded(false); collapseTimer.current = null }, 400)
+    }
+
+    document.addEventListener('pointermove', onPointerMove, { passive: true })
+    document.addEventListener('pointerleave', onPointerLeave)
+    return () => {
+      window.removeEventListener('resize', measure)
+      document.removeEventListener('pointermove', onPointerMove)
+      document.removeEventListener('pointerleave', onPointerLeave)
+      if (collapseTimer.current) clearTimeout(collapseTimer.current)
+    }
+  }, [])
+  /* === FIN NAV PROXIMIDAD === */
+
   /* === INICIO NAV MÓVIL === */
   const [keyboardOpen, setKeyboardOpen] = useState(false)
   const [scrollHidden, setScrollHidden] = useState(false)
+  const autoScrollingRef = useRef(false)
+  const scrollRafRef = useRef(0)
 
   useEffect(() => {
     const isField = (target: EventTarget | null) =>
@@ -62,6 +115,7 @@ export function PortfolioNavigation() {
 
   useEffect(() => {
     const observer = new IntersectionObserver((entries) => {
+      if (autoScrollingRef.current) return
       entries.forEach((entry) => {
         if (entry.isIntersecting) setActive(entry.target.id)
       })
@@ -73,15 +127,60 @@ export function PortfolioNavigation() {
     return () => observer.disconnect()
   }, [])
 
+  /* === INICIO NAV MÓVIL SCROLL === */
+  function handleMobileClick(e: React.MouseEvent<HTMLAnchorElement>, id: string) {
+    e.preventDefault()
+    setActive(id)
+    const target = document.getElementById(id)
+    if (!target) return
+    if (scrollRafRef.current) cancelAnimationFrame(scrollRafRef.current)
+    autoScrollingRef.current = true
+
+    const startY = window.scrollY
+    const targetY = Math.max(0, target.getBoundingClientRect().top + startY - 8)
+    const distance = Math.abs(targetY - startY)
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    const duration = reduced ? 250 : Math.min(1100, Math.max(500, distance * 0.45))
+    const startTime = performance.now()
+    const easeInOutCubic = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2)
+
+    const cancelScroll = () => {
+      if (scrollRafRef.current) cancelAnimationFrame(scrollRafRef.current)
+      scrollRafRef.current = 0
+      autoScrollingRef.current = false
+      window.removeEventListener('touchstart', cancelScroll)
+      window.removeEventListener('wheel', cancelScroll)
+    }
+    window.addEventListener('touchstart', cancelScroll, { passive: true, once: true })
+    window.addEventListener('wheel', cancelScroll, { passive: true, once: true })
+
+    const step = (now: number) => {
+      const elapsed = now - startTime
+      const progress = Math.min(1, elapsed / duration)
+      window.scrollTo(0, startY + (targetY - startY) * easeInOutCubic(progress))
+      if (progress < 1) {
+        scrollRafRef.current = requestAnimationFrame(step)
+      } else {
+        scrollRafRef.current = 0
+        autoScrollingRef.current = false
+        window.removeEventListener('touchstart', cancelScroll)
+        window.removeEventListener('wheel', cancelScroll)
+        history.replaceState(null, '', `#${id}`)
+      }
+    }
+    scrollRafRef.current = requestAnimationFrame(step)
+  }
+  /* === FIN NAV MÓVIL SCROLL === */
+
   return <>
-    <nav className="desktop-nav" aria-label="Principal">
+    <nav ref={desktopNavRef} className={`desktop-nav${expanded ? ' is-expanded' : ''}`} aria-label="Principal">
       {/* === INICIO NAV V1 === */}
       {links.map(([id, label]) => <a
         key={id}
         href={`#${id}`}
         className={active === id ? 'active' : ''}
         aria-current={active === id ? 'page' : undefined}
-        onClick={() => setActive(id)}
+        onClick={(e) => handleMobileClick(e, id)}
       >
         <span className="nav-icon-wrap" aria-hidden="true"><NavIcon id={id} /></span>
         {label}
@@ -95,7 +194,7 @@ export function PortfolioNavigation() {
         href={`#${id}`}
         className={`mobile-bottom-item${active === id ? ' active' : ''}`}
         aria-current={active === id ? 'page' : undefined}
-        onClick={() => setActive(id)}
+        onClick={(e) => handleMobileClick(e, id)}
       >
         <span className="mobile-bottom-icon-wrap" aria-hidden="true"><NavIcon id={id} size={22} className="mobile-bottom-icon" /></span>
         <span className="mobile-bottom-label">{label}</span>
