@@ -22,6 +22,8 @@ button,a { -webkit-tap-highlight-color:transparent; }
 .light-section { background:var(--cream); color:var(--navy); }
 .container { width:min(1100px,calc(100% - 48px)); margin:auto; }
 .section { padding:130px 0; }
+@media (min-width:641px) { .dark-section.section { padding:60px 0; } }
+@media (max-width:640px) { .section-heading { margin-top:20px; } }
 .desktop-nav { position:fixed; z-index:50; top:24px; left:50%; transform:translateX(-50%); display:flex; align-items:center; gap:4px; padding:8px 15px; border:1px solid rgba(255,107,91,.27); border-radius:100px; background:rgba(20,33,61,.82); backdrop-filter:blur(20px); box-shadow:0 12px 36px rgba(20,33,61,.15); }
 .desktop-nav a { padding:12px 15px; color:rgba(244,237,224,.85); font-size:10px; font-weight:600; letter-spacing:.15em; text-transform:uppercase; white-space:nowrap; transition:color .25s; }
 .desktop-nav a:hover,.desktop-nav a.active,.mobile-nav a.active { color:var(--coral); }
