@@ -61,7 +61,10 @@ button,a { -webkit-tap-highlight-color:transparent; }
 .about-copy h3 em { color:var(--coral); font-weight:500; }
 .about-copy p { max-width:500px; color:rgba(20,33,61,.72); font-size:14px; line-height:1.9; }
 .about-gallery { width:100%; overflow:hidden; margin-top:100px; }
-.about-gallery-track { display:flex; justify-content:center; align-items:center; gap:16px; width:max-content; min-width:100%; margin:auto; padding:24px 0; position:relative; left:50%; transform:translateX(-50%); }
+  .about-gallery-track { display:flex; align-items:center; width:max-content; padding:24px 0; animation:gallery-marquee 45s linear infinite; }
+  .about-gallery-track[data-paused='true'],.about-gallery-track:has(:focus-visible) { animation-play-state:paused; }
+  .about-gallery-group { display:flex; align-items:center; gap:16px; padding-right:16px; }
+  @keyframes gallery-marquee { from { transform:translateX(0); } to { transform:translateX(-50%); } }
 .about-gallery-photo { --angle:0deg; --lift:0px; position:relative; display:block; flex:none; width:max(290px,calc((100vw + 156px)/5)); height:330px; padding:0; overflow:hidden; border:0; border-radius:20px; background:var(--navy); color:var(--cream); box-shadow:0 12px 24px rgba(20,33,61,.17); cursor:pointer; transform:translateY(var(--lift)) rotate(var(--angle)); transition:transform .4s ease-out,opacity .4s ease-out,box-shadow .4s ease-out; }
 .about-gallery-photo:nth-child(1) { --angle:-4deg; --lift:8px; }
 .about-gallery-photo:nth-child(2) { --angle:3deg; --lift:-10px; }
@@ -76,21 +79,25 @@ button,a { -webkit-tap-highlight-color:transparent; }
 .about-gallery-photo[aria-pressed='true'] .about-gallery-veil,.about-gallery-photo:focus-visible .about-gallery-veil { opacity:1; }
 .about-gallery-photo[aria-pressed='true'] .about-gallery-word,.about-gallery-photo:focus-visible .about-gallery-word { opacity:1; transform:translateY(0); letter-spacing:.25em; }
 @media (hover:hover) and (pointer:fine) {
+  .about-gallery:hover .about-gallery-track { animation-play-state:paused; }
   .about-gallery-track:has(.about-gallery-photo:hover) .about-gallery-photo:not(:hover) { opacity:.75; }
   .about-gallery-photo:hover { transform:translateY(calc(var(--lift) - 8px)) rotate(calc(var(--angle)/2)) scale(1.03); box-shadow:0 15px 28px rgba(255,107,91,.25); }
   .about-gallery-photo:hover .about-gallery-veil { opacity:1; }
   .about-gallery-photo:hover .about-gallery-word { opacity:1; transform:translateY(0); letter-spacing:.25em; }
 }
 @media (max-width:700px), (pointer:coarse) {
-  .about-gallery { overflow-x:auto; overscroll-behavior-x:contain; scroll-snap-type:x mandatory; margin-top:70px; }
-  .about-gallery-track { justify-content:flex-start; min-width:max-content; margin:0; padding:25px 24px; left:auto; transform:none; }
-  .about-gallery-photo { width:220px; height:270px; scroll-snap-align:center; }
+  .about-gallery { margin-top:70px; -webkit-tap-highlight-color:transparent; }
+  .about-gallery-track { padding:25px 0; animation-duration:30s; }
+  .about-gallery-photo { width:220px; height:270px; }
 }
 @media (prefers-reduced-motion:reduce) {
   .about-gallery-photo,.about-gallery-photo:hover,.about-gallery-photo:focus-visible,.about-gallery-photo[aria-pressed='true'] { transform:rotate(var(--angle)); transition:opacity .2s ease; }
   .about-gallery-word,.about-gallery-photo:hover .about-gallery-word,.about-gallery-photo:focus-visible .about-gallery-word,.about-gallery-photo[aria-pressed='true'] .about-gallery-word { transform:none; letter-spacing:.25em; transition:opacity .2s ease; }
   .about-gallery-veil { transition:opacity .2s ease; }
-}
+  .about-gallery { overflow-x:auto; }
+  .about-gallery-track { animation:none!important; padding-inline:24px; }
+  .about-gallery-group[aria-hidden='true'] { display:none; }
+  }
 .inline-link { display:inline-flex; align-items:center; gap:10px; margin-top:20px; padding-bottom:7px; border-bottom:1px solid var(--coral); color:var(--navy); font-size:12px; font-weight:600; }
 .inline-link svg { color:var(--coral); }
 .photo-frame { position:relative; max-width:400px; width:100%; justify-self:end; }
