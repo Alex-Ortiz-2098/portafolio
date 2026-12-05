@@ -1,6 +1,6 @@
 'use client'
 
-import { ArrowUpRight, Code2, Eye, Layers2, LayoutTemplate, Sparkles } from 'lucide-react'
+import { ArrowUpRight, Code2, Eye, Layers2, LayoutTemplate, Pause, Play, Sparkles } from 'lucide-react'
 import { useEffect, useId, useRef, useState } from 'react'
 import type { LucideIcon } from 'lucide-react'
 
@@ -48,22 +48,8 @@ function ProjectViewer({ project }: { project: Project }) {
   const frameRef = useRef<number>(0)
   const pointerRef = useRef({ x: 0, y: 0, currentX: 0, currentY: 0 })
   const [playing, setPlaying] = useState(false)
+  const [active, setActive] = useState(false)
   const pathId = `cursor-path-${useId().replace(/:/g, '')}`
-
-  useEffect(() => {
-    const viewer = viewerRef.current
-    const video = videoRef.current
-    if (!viewer || !video) return
-    const touch = window.matchMedia('(hover: none), (pointer: coarse)')
-    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)')
-    const observer = new IntersectionObserver(([entry]) => {
-      if (!touch.matches) return
-      if (entry.isIntersecting && !reduced.matches) video.play().catch(() => {})
-      else { video.pause(); video.currentTime = 0 }
-    }, { threshold: 0.35 })
-    observer.observe(viewer)
-    return () => { observer.disconnect(); video.pause() }
-  }, [project.video])
 
   useEffect(() => () => cancelAnimationFrame(frameRef.current), [])
 
@@ -98,11 +84,25 @@ function ProjectViewer({ project }: { project: Project }) {
     if (video) { video.pause(); video.currentTime = 0 }
   }
 
-  return <div className={`project-viewer viewer-${project.degradado}`} ref={viewerRef} onPointerEnter={enterViewer} onPointerMove={moveCursor} onPointerLeave={leaveViewer}>
+  function toggleVideo(event: React.MouseEvent<HTMLButtonElement>) {
+    event.stopPropagation()
+    const video = videoRef.current
+    if (!video) return
+    if (active || !video.paused) {
+      setActive(false)
+      video.pause()
+      video.currentTime = 0
+      return
+    }
+    setActive(true)
+    video.play().catch(() => {})
+  }
+
+  return <div className={`project-viewer viewer-${project.degradado}${playing ? ' is-playing' : ''}${active ? ' is-active' : ''}`} ref={viewerRef} onPointerEnter={enterViewer} onPointerMove={moveCursor} onPointerLeave={leaveViewer}>
     <div className="viewer-panel">
-      <div className="viewer-title"><span>PROYECTO SELECCIONADO</span><h3>{project.titulo}:<br/><em>{project.subtitulo}.</em></h3></div>
-      <div className="monitor-wrap"><div className="project-monitor"><div className="monitor-bar"><span/><span/><span/><i>Vista previa</i></div><div className="monitor-screen"><img src={project.imagen} alt={`Imagen de muestra para ${project.titulo}`} />{project.video && <video ref={videoRef} className={playing ? 'is-playing' : ''} src={project.video} muted loop playsInline preload="metadata" aria-hidden="true" onPlay={() => setPlaying(true)} onPause={() => setPlaying(false)} />}</div></div></div>
-      <span className="viewer-caption">IMAGEN DE MUESTRA · REEMPLAZABLE</span>
+      <div className="viewer-title"><span>PROYECTO SELECCIONADO</span><h3><em>{project.subtitulo}.</em></h3></div>
+      <div className="monitor-wrap"><div className="project-monitor"><div className="monitor-bar"><span/><span/><span/><i>Vista previa</i></div><div className="monitor-screen"><img src={project.imagen} alt={`Imagen de muestra para ${project.titulo}`} />{project.video && <video ref={videoRef} className={playing ? 'is-playing' : ''} src={project.video} muted loop playsInline preload="auto" aria-hidden="true" onPlay={() => setPlaying(true)} onPause={() => setPlaying(false)} />}</div></div></div>
+      {project.video && <button type="button" className="viewer-play-toggle" onClick={toggleVideo} aria-label={active ? `Pausar video de ${project.titulo}` : `Reproducir video de ${project.titulo}`} aria-pressed={active}>{active ? <Pause size={16} aria-hidden="true" /> : <Play size={16} aria-hidden="true" />}</button>}
     </div>
     <div ref={cursorRef} className="viewer-cursor" aria-hidden="true"><div className="cursor-disc"><Eye size={21}/><svg className="cursor-text" viewBox="0 0 100 100"><defs><path id={pathId} d="M 50, 50 m -34, 0 a 34,34 0 1,1 68,0 a 34,34 0 1,1 -68,0" /></defs><text><textPath href={`#${pathId}`}>VER DETALLES · VER DETALLES · </textPath></text></svg></div></div>
   </div>
