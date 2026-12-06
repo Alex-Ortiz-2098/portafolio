@@ -604,4 +604,65 @@ html { transition:--fondo-oscuro .5s ease, --fondo-claro .5s ease, --texto-sobre
   }
 }
 /* === FIN PARCHE 6 === */
+
+/* === INICIO TEMA MÓVIL === */
+.tema-mobile-switcher { display:none; }
+@media (max-width:1023px), (hover:none) {
+  .tema-mobile-switcher {
+    position:fixed;
+    top:calc(14px + env(safe-area-inset-top, 0px));
+    right:16px;
+    z-index:60;
+    display:flex;
+    flex-direction:column;
+    align-items:flex-end;
+    gap:8px;
+    transition:transform .3s ease,opacity .3s ease;
+  }
+  .tema-mobile-switcher.is-hidden {
+    opacity:0;
+    pointer-events:none;
+    transform:translateY(-16px);
+  }
+  .tema-mobile-boton {
+    display:grid;
+    place-items:center;
+    width:40px;
+    height:40px;
+    padding:0;
+    border:1px solid color-mix(in srgb,var(--texto-sobre-oscuro) 12%,transparent);
+    border-radius:50%;
+    background:color-mix(in srgb,var(--superficie-oscura) 85%,transparent);
+    color:var(--texto-sobre-oscuro);
+    backdrop-filter:blur(14px);
+    box-shadow:0 8px 30px rgba(0,0,0,.25);
+    cursor:pointer;
+  }
+  .tema-mobile-capsula {
+    display:flex;
+    align-items:center;
+    gap:10px;
+    padding:8px 12px;
+    border:1px solid color-mix(in srgb,var(--texto-sobre-oscuro) 12%,transparent);
+    border-radius:999px;
+    background:color-mix(in srgb,var(--superficie-oscura) 90%,transparent);
+    backdrop-filter:blur(14px);
+    box-shadow:0 8px 30px rgba(0,0,0,.35);
+  }
+  .tema-mobile-punto {
+    width:22px;
+    height:22px;
+    padding:0;
+    border:1px solid rgba(244,237,224,.4);
+    border-radius:50%;
+    cursor:pointer;
+  }
+  .tema-mobile-punto[data-tema-punto='marea'] { background:linear-gradient(135deg,#14213D 50%,#FF6B5B 50%); }
+  .tema-mobile-punto[data-tema-punto='noche'] { background:linear-gradient(135deg,#0B1020 50%,#FF6B5B 50%); }
+  .tema-mobile-punto[data-tema-punto='bosque'] { background:linear-gradient(135deg,#0F2A24 50%,#E9B44C 50%); }
+  .tema-mobile-punto[aria-pressed='true'] {
+    box-shadow:0 0 0 2px var(--superficie-oscura),0 0 0 4px var(--acento);
+  }
+}
+/* === FIN TEMA MÓVIL === */
 /* === FIN NAV MÓVIL === */
