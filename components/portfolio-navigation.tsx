@@ -83,6 +83,8 @@ export function PortfolioNavigation() {
   const [scrollHidden, setScrollHidden] = useState(false)
   const autoScrollingRef = useRef(false)
   const scrollRafRef = useRef(0)
+  const unlockTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
+  const unlockListenerRef = useRef<(() => void) | null>(null)
 
   useEffect(() => {
     const isField = (target: EventTarget | null) =>
@@ -168,6 +170,8 @@ export function PortfolioNavigation() {
     const target = document.getElementById(id)
     if (!target) return
     if (scrollRafRef.current) cancelAnimationFrame(scrollRafRef.current)
+    if (unlockTimerRef.current) { clearTimeout(unlockTimerRef.current); unlockTimerRef.current = null }
+    if (unlockListenerRef.current) { window.removeEventListener('scrollend', unlockListenerRef.current); unlockListenerRef.current = null }
     autoScrollingRef.current = true
 
     const startY = window.scrollY
@@ -204,10 +208,12 @@ export function PortfolioNavigation() {
           if (unlocked) return
           unlocked = true
           autoScrollingRef.current = false
-          window.removeEventListener('scrollend', unlock)
+          if (unlockTimerRef.current) { clearTimeout(unlockTimerRef.current); unlockTimerRef.current = null }
+          if (unlockListenerRef.current) { window.removeEventListener('scrollend', unlockListenerRef.current); unlockListenerRef.current = null }
         }
+        unlockListenerRef.current = unlock
         window.addEventListener('scrollend', unlock, { once: true })
-        setTimeout(unlock, 800)
+        unlockTimerRef.current = setTimeout(unlock, 800)
       }
     }
     scrollRafRef.current = requestAnimationFrame(step)
