@@ -7,8 +7,8 @@ import { useEffect, useRef, useState, type KeyboardEvent } from 'react'
 type Tema = 'noche' | 'bosque'
 
 const TEMAS: { id: Tema; nombre: string }[] = [
-  { id: 'bosque', nombre: 'Bosque' },
   { id: 'noche', nombre: 'Noche' },
+  { id: 'bosque', nombre: 'Bosque' },
 ]
 
 const ESCRITORIO = '(min-width: 1024px) and (hover: hover)'
