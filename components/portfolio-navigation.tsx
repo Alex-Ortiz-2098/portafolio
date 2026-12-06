@@ -191,15 +191,23 @@ export function PortfolioNavigation() {
     const step = (now: number) => {
       const elapsed = now - startTime
       const progress = Math.min(1, elapsed / duration)
-      window.scrollTo(0, startY + (targetY - startY) * easeInOutCubic(progress))
+      window.scrollTo({ top: startY + (targetY - startY) * easeInOutCubic(progress), behavior: 'instant' })
       if (progress < 1) {
         scrollRafRef.current = requestAnimationFrame(step)
       } else {
         scrollRafRef.current = 0
-        autoScrollingRef.current = false
         window.removeEventListener('touchstart', cancelScroll)
         window.removeEventListener('wheel', cancelScroll)
         history.replaceState(null, '', `#${id}`)
+        let unlocked = false
+        const unlock = () => {
+          if (unlocked) return
+          unlocked = true
+          autoScrollingRef.current = false
+          window.removeEventListener('scrollend', unlock)
+        }
+        window.addEventListener('scrollend', unlock, { once: true })
+        setTimeout(unlock, 800)
       }
     }
     scrollRafRef.current = requestAnimationFrame(step)

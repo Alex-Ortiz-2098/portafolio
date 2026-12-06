@@ -67,6 +67,7 @@ function ProjectViewer({ project, isActive, onRegisterRef }: { project: Project;
 
   /* === INICIO PARCHE 4 === */
   useEffect(() => {
+    if (window.matchMedia('(hover: hover) and (pointer: fine)').matches) return
     const video = videoRef.current
     const monitor = monitorRef.current
     if (playDelayRef.current) { clearTimeout(playDelayRef.current); playDelayRef.current = null }
@@ -169,6 +170,8 @@ function ProjectViewer({ project, isActive, onRegisterRef }: { project: Project;
     }
     cancelAnimationFrame(frameRef.current)
     animate()
+    if (resetTimerRef.current) { clearTimeout(resetTimerRef.current); resetTimerRef.current = null }
+    setExiting(false)
     if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) videoRef.current?.play().catch(() => {})
   }
 
@@ -176,7 +179,17 @@ function ProjectViewer({ project, isActive, onRegisterRef }: { project: Project;
     if (event.pointerType !== 'mouse' || !window.matchMedia('(hover: hover) and (pointer: fine)').matches) return
     cancelAnimationFrame(frameRef.current)
     const video = videoRef.current
-    if (video) { video.pause(); video.currentTime = 0 }
+    if (video) {
+      video.pause()
+      setExiting(true)
+      setVideoVisible(false)
+      const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+      if (resetTimerRef.current) clearTimeout(resetTimerRef.current)
+      resetTimerRef.current = setTimeout(() => {
+        video.currentTime = 0
+        setExiting(false)
+      }, reduced ? 0 : 600)
+    }
   }
 
   /* === INICIO PARCHE 3 === */
@@ -226,6 +239,7 @@ export function ProjectShowcase() {
   const ratiosRef = useRef<number[]>([])
 
   useEffect(() => {
+    if (window.matchMedia('(hover: hover) and (pointer: fine)').matches) return
     const els = viewerElsRef.current.filter(Boolean) as HTMLDivElement[]
     if (els.length === 0) return
     let activateTimer: ReturnType<typeof setTimeout> | null = null
