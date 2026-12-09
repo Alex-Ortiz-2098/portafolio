@@ -7,8 +7,8 @@ const montserrat = Montserrat({ subsets: ['latin'], variable: '--font-montserrat
 const playfair = Playfair_Display({ subsets: ['latin'], variable: '--font-playfair' })
 
 export const metadata: Metadata = {
-  title: 'Portfolio personal | Proyectos y trayectoria',
-  description: 'Un espacio para compartir proyectos, experiencias y nuevas ideas.',
+  title: 'Alex Matias Ortiz | Desarrollador Backend',
+  description: 'Estudiante de Ingeniería en Informática enfocado en desarrollo Backend con C#/.NET 8 y Python/Django.',
   generator: 'v0.app',
 }
 

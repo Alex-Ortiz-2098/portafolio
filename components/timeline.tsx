@@ -14,9 +14,9 @@ type Etapa = {
 }
 
 const etapas: Etapa[] = [
-  { periodo: '[AÑO]', titulo: '[Título o logro]', lugar: '[Institución o lugar]', descripcion: '[Una breve descripción de esta etapa de tu recorrido.]', etiquetas: ['Formación', 'Aprendizaje'], foto: '/timeline-stage.png', pieDeFoto: '[Lugar / año]' },
-  { periodo: '[AÑO]', titulo: '[Título o logro]', lugar: '[Institución o lugar]', descripcion: '[Una breve descripción de esta etapa de tu recorrido.]', etiquetas: ['Experiencia', 'Desarrollo'], foto: '/timeline-stage.png', pieDeFoto: '[Lugar / año]' },
-  { periodo: '[AÑO]', titulo: '[Título o logro]', lugar: '[Institución o lugar]', descripcion: '[Una breve descripción de esta etapa de tu recorrido.]', etiquetas: ['Curso', 'Conocimiento'] },
+  { periodo: 'Jun 2026 — Actualidad', titulo: 'Programación Web Full Stack (+300 hs)', lugar: 'Fundación Pescar', descripcion: 'Full Stack e IA aplicada.', etiquetas: ['Full Stack', 'IA aplicada'], foto: '/timeline-stage.png', pieDeFoto: 'Fundación Pescar · 2026' },
+  { periodo: 'Feb 2026 — Jun 2026', titulo: 'Front-End Development (+80 hs)', lugar: 'Talento Tech, Argentina', descripcion: 'Desarrollo de interfaces web responsivas y manipulación del DOM.', etiquetas: ['Front-End', 'DOM'], foto: '/timeline-stage.png', pieDeFoto: 'Talento Tech · 2026' },
+  { periodo: 'Feb 2022 — Actualidad', titulo: 'Ingeniería en Informática', lugar: 'Universidad Nacional Arturo Jauretche (UNAJ)', descripcion: '~40 % de la carrera aprobada.', etiquetas: ['Ingeniería', 'UNAJ'] },
 ]
 
 function TimelineStage({ etapa, index }: { etapa: Etapa; index: number }) {

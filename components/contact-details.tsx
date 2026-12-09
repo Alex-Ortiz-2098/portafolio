@@ -2,11 +2,11 @@ import { Mail, MapPin, Phone } from 'lucide-react'
 
 // Completá estos datos para activar los enlaces de contacto.
 export const contactInfo = {
-  email: '',
-  phone: '',
-  location: '[Ciudad, Provincia, País]',
-  github: '',
-  linkedin: '',
+  email: 'unajalexmatias@gmail.com',
+  phone: '+54 11 4097-4821',
+  location: 'Buenos Aires, Argentina',
+  github: 'https://github.com/Alex-Ortiz-2098',
+  linkedin: 'https://linkedin.com/in/alex-matias-ortiz',
   other: '',
 }
 

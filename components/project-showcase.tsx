@@ -19,17 +19,25 @@ type Project = {
 
 const projects: Project[] = [
   {
-    titulo: '[Proyecto 1]', subtitulo: 'Una idea que toma forma',
-    descripcion: '[Una breve descripción del proyecto y el problema que ayuda a resolver.]',
-    puntos: ['[Una característica destacada del proyecto]', '[El desafío o problema que resolviste]', '[Un detalle de la experiencia creada]'],
-    tecnologias: [{ nombre: 'Tecnología', icono: Code2 }, { nombre: 'Diseño', icono: LayoutTemplate }, { nombre: 'Herramienta', icono: Layers2 }],
+    titulo: 'Folium — API REST Biblioteca', subtitulo: 'Gestión de catálogo y reservas',
+    descripcion: 'API colaborativa para gestionar el catálogo y las reservas de una biblioteca, con roles de usuario y control de stock.',
+    puntos: [
+      'Bloqueo pesimista y transacciones atómicas para evitar reservas duplicadas bajo concurrencia.',
+      'Control de acceso por roles (bibliotecario, lector, público) con permisos personalizados en DRF.',
+      'Paginación, filtros del lado del servidor, tests de integración y entorno con Docker.',
+    ],
+    tecnologias: [{ nombre: 'Python / Django', icono: Code2 }, { nombre: 'PostgreSQL', icono: Layers2 }, { nombre: 'Docker', icono: LayoutTemplate }],
     imagen: '/project-preview.png', video: '/project-preview-demo.mp4', degradado: 'coral',
   },
   {
-    titulo: '[Proyecto 2]', subtitulo: 'Una nueva manera de conectar',
-    descripcion: '[Una breve descripción del proyecto y el problema que ayuda a resolver.]',
-    puntos: ['[Una característica destacada del proyecto]', '[El desafío o problema que resolviste]', '[Un detalle de la experiencia creada]'],
-    tecnologias: [{ nombre: 'Tecnología', icono: Code2 }, { nombre: 'Interfaz', icono: LayoutTemplate }, { nombre: 'Herramienta', icono: Layers2 }],
+    titulo: 'TenisAhora — Club de Tenis', subtitulo: 'Reservas sin superposición',
+    descripcion: 'Plataforma colaborativa para gestionar usuarios y reservas de canchas, evitando superposición de turnos.',
+    puntos: [
+      'Modelo de datos y persistencia con Entity Framework Core (Fluent API y Code-First).',
+      'Autenticación JWT, hashing con BCrypt y autorización por rol (Admin, Socio, Profesor).',
+      'Módulos de Tipos de Cancha (CQRS + Repository) y Disponibilidad Horaria con Swagger.',
+    ],
+    tecnologias: [{ nombre: 'C# / .NET 8', icono: Code2 }, { nombre: 'EF Core', icono: Layers2 }, { nombre: 'SQL Server', icono: LayoutTemplate }],
     imagen: '/project-preview.png', degradado: 'cream',
   },
   {
