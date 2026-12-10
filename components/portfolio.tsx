@@ -1,6 +1,6 @@
 'use client'
 
-import { ArrowDown, ArrowUpRight, MapPin } from 'lucide-react'
+import { ArrowDown, ArrowUpRight } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { AboutGallery } from './about-gallery'
 import { ContactDetails, contactInfo } from './contact-details'
@@ -12,6 +12,94 @@ import { Timeline } from './timeline'
 
 function SectionHeading({ eyebrow, title, subtitle }: { eyebrow: string; title: string; subtitle: string }) {
   return <div className="section-heading reveal"><span className="section-eyebrow">{eyebrow}</span><h2>{title}</h2><p>{subtitle}</p><span className="heading-line" aria-hidden="true" /></div>
+}
+
+const HERO_ROLES = [
+  'Desarrollador Backend',
+  'Desarrollador C# / .NET 8',
+  'Desarrollador Python / Django',
+  'Estudiante de Ingeniería en Informática',
+]
+const HERO_DESCRIPTION = 'Estudiante de Ingeniería en Informática enfocado en desarrollo Backend con C#/.NET 8 y Python/Django.'
+const LOOP_HERO_DESCRIPTION = false
+
+function HeroCopy() {
+  const [roleIndex, setRoleIndex] = useState(0)
+  const [roleFading, setRoleFading] = useState(false)
+  const [typedDescription, setTypedDescription] = useState('')
+  const [isTyping, setIsTyping] = useState(false)
+
+  useEffect(() => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      setTypedDescription(HERO_DESCRIPTION)
+      return
+    }
+
+    let roleTimer: ReturnType<typeof setTimeout> | undefined
+    let roleFadeTimer: ReturnType<typeof setTimeout> | undefined
+    let typingTimer: ReturnType<typeof setTimeout> | undefined
+    let typedLength = 0
+
+    const rotateRole = () => {
+      setRoleFading(true)
+      roleFadeTimer = setTimeout(() => {
+        setRoleIndex((current) => (current + 1) % HERO_ROLES.length)
+        setRoleFading(false)
+        roleTimer = setTimeout(rotateRole, 2750)
+      }, 250)
+    }
+
+    const eraseCharacter = () => {
+      if (typedLength === 0) {
+        setIsTyping(false)
+        typingTimer = setTimeout(() => {
+          setIsTyping(true)
+          typeNextCharacter()
+        }, 500)
+        return
+      }
+
+      typedLength -= 1
+      setTypedDescription(HERO_DESCRIPTION.slice(0, typedLength))
+      typingTimer = setTimeout(eraseCharacter, 16)
+    }
+
+    const typeNextCharacter = () => {
+      if (typedLength === HERO_DESCRIPTION.length) {
+        setIsTyping(false)
+        if (LOOP_HERO_DESCRIPTION) typingTimer = setTimeout(eraseCharacter, 1600)
+        return
+      }
+
+      typedLength += 1
+      setTypedDescription(HERO_DESCRIPTION.slice(0, typedLength))
+      typingTimer = setTimeout(typeNextCharacter, 28)
+    }
+
+    setIsTyping(true)
+    typingTimer = setTimeout(typeNextCharacter, 250)
+    roleTimer = setTimeout(rotateRole, 3000)
+
+    return () => {
+      if (roleTimer !== undefined) clearTimeout(roleTimer)
+      if (roleFadeTimer !== undefined) clearTimeout(roleFadeTimer)
+      if (typingTimer !== undefined) clearTimeout(typingTimer)
+    }
+  }, [])
+
+  return <>
+    <p className="hero-roles hero-enter" aria-label={HERO_ROLES[roleIndex]}>
+      <span className="hero-role-measure" aria-hidden="true">{HERO_ROLES[HERO_ROLES.length - 1]}</span>
+      <span className={`hero-role-current${roleFading ? ' is-fading' : ''}`} aria-hidden="true">{HERO_ROLES[roleIndex]}</span>
+    </p>
+    <p className="hero-description hero-enter" aria-label={HERO_DESCRIPTION} aria-live="off">
+      <span className="hero-description-measure" aria-hidden="true">{HERO_DESCRIPTION}</span>
+      <span className="hero-description-typed" aria-hidden="true">
+        {typedDescription}
+        {isTyping && <span className="hero-typing-cursor" />}
+      </span>
+    </p>
+  </>
 }
 
 /* === INICIO DIAGNÓSTICO === */
@@ -133,18 +221,18 @@ export default function Portfolio() {
     <DebugOverlay />
     <ThemeSwitcher />
     <PortfolioNavigation />
+    {/* === INICIO AJUSTE HERO SIN UBICACIÓN === */}
     <section id="inicio" className="hero dark-section">
       <div className="hero-glow" aria-hidden="true" />
       <div className="hero-content">
         <span className="hero-greeting hero-enter">HOLA, SOY</span>
         <h1 className="hero-enter">[Tu nombre]<br/><span>[Tu apellido]</span></h1>
-        <p className="hero-roles hero-enter">[Rol 1] <span>·</span> [Rol 2] <span>·</span> [Rol 3]</p>
-        <p className="hero-description hero-enter">[Una breve descripción de quién sos y qué hacés]</p>
+        <HeroCopy />
         <div className="hero-actions hero-enter"><a className="button button-primary" href="#contacto">Conectemos <ArrowUpRight size={17}/></a><span className="button button-outline" aria-disabled="true">Descargar CV <ArrowDown size={16}/></span></div>
-        <p className="hero-location hero-enter"><MapPin size={15}/> [Ciudad, Provincia, País]</p>
       </div>
       <a className="scroll-hint" href="#sobre-mi" aria-label="Ir a la sección Sobre mí"><span>DESLIZÁ PARA DESCUBRIR</span><ArrowDown size={15}/></a>
     </section>
+    {/* === FIN AJUSTE HERO SIN UBICACIÓN === */}
 
     <section id="sobre-mi" className="light-section section"><div className="container"><SectionHeading eyebrow="UN POCO SOBRE MÍ" title="Sobre mí" subtitle="La persona detrás de las ideas."/><div className="about-grid"><div className="about-copy reveal"><span className="small-label">HOLA, QUÉ BUENO TENERTE ACÁ</span><h3>Detrás de cada idea,<br/><em>hay una historia.</em></h3><p>[Contá quién sos, qué te apasiona y cómo llegaste a hacer lo que hacés.]</p><p>[Compartí un poco sobre tu forma de trabajar, tus intereses y lo que te gustaría crear.]</p><a className="inline-link" href="#contacto">Conoceme un poco más <ArrowUpRight size={16}/></a></div><div className="photo-frame reveal"><div className="photo-placeholder"><span className="photo-monogram">[ ]</span><span>TU FOTOGRAFÍA AQUÍ</span></div><span className="photo-caption">UN GUSTO CONOCERTE <span>✳</span></span></div></div></div><AboutGallery/></section>
 
