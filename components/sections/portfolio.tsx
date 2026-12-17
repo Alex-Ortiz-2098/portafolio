@@ -5,9 +5,9 @@ import { useEffect, useState } from 'react'
 import { AboutGallery } from './about-gallery'
 import { ContactDetails, contactInfo } from './contact-details'
 import { ContactForm } from './contact-form'
-import { PortfolioNavigation } from './portfolio-navigation'
+import { PortfolioNavigation } from '../layout/portfolio-navigation'
+import { ThemeSwitcher } from '../layout/theme-switcher'
 import { ProjectShowcase } from './project-showcase'
-import { ThemeSwitcher } from './theme-switcher'
 import { Timeline } from './timeline'
 
 function SectionHeading({ eyebrow, title, subtitle }: { eyebrow: string; title: string; subtitle: string }) {
