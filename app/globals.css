@@ -321,30 +321,30 @@ html { transition:--fondo-oscuro .5s ease, --fondo-claro .5s ease, --texto-sobre
 
 /* === INICIO NAV V1 === */
 .nav-icon-wrap { display:none; }
-@media (min-width:1024px) and (hover:hover) {
+@media (min-width:900px) and (hover:hover) {
   .desktop-nav {
-    padding:6px 8px;
+    padding:5px 7px;
     gap:6px;
     border-radius:100px;
     background:color-mix(in srgb,var(--superficie-oscura) 82%,transparent);
     border:1px solid color-mix(in srgb,var(--texto-sobre-oscuro) 14%,transparent);
     box-shadow:0 12px 36px color-mix(in srgb,var(--superficie-oscura) 25%,transparent);
     backdrop-filter:blur(20px);
-    transform:translateX(-50%) scale(.88);
+    transform:translateX(-50%) scale(.84);
     transform-origin:top center;
     opacity:.92;
     transition:transform .35s cubic-bezier(.4,0,.2,1),opacity .35s cubic-bezier(.4,0,.2,1),color .5s ease,background-color .5s ease,border-color .5s ease,box-shadow .5s ease;
   }
   .desktop-nav.is-expanded,
   .desktop-nav:focus-within {
-    transform:translateX(-50%) scale(1);
+    transform:translateX(-50%) scale(.94);
     opacity:1;
   }
   .desktop-nav a {
     display:inline-flex;
     align-items:center;
     gap:8px;
-    padding:8px 18px 8px 10px;
+    padding:7px 16px 7px 9px;
     border:1px solid transparent;
     border-radius:999px;
     color:color-mix(in srgb,var(--texto-sobre-oscuro) 60%,transparent);
@@ -370,8 +370,8 @@ html { transition:--fondo-oscuro .5s ease, --fondo-claro .5s ease, --texto-sobre
     display:grid;
     place-items:center;
     flex:none;
-    width:30px;
-    height:30px;
+    width:28px;
+    height:28px;
     border:0;
     border-radius:50%;
     background:transparent;
@@ -425,7 +425,7 @@ html { transition:--fondo-oscuro .5s ease, --fondo-claro .5s ease, --texto-sobre
 
 /* === INICIO NAV MÓVIL === */
 .mobile-bottom-nav { display:none; }
-@media (max-width:1023px), (hover:none) {
+@media (max-width:899px), (hover:none) {
   body { padding-bottom:calc(96px + env(safe-area-inset-bottom, 0px)); }
   .desktop-nav,
   .menu-toggle,
