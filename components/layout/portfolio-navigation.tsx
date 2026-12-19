@@ -30,11 +30,10 @@ export function PortfolioNavigation() {
   /* === INICIO NAV PROXIMIDAD === */
   const desktopNavRef = useRef<HTMLElement>(null)
   const [expanded, setExpanded] = useState(false)
-  const collapseTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
   const normalRectRef = useRef<{ left: number; top: number; right: number; bottom: number } | null>(null)
 
   useEffect(() => {
-    const mq = window.matchMedia('(min-width: 1024px) and (hover: hover)')
+    const mq = window.matchMedia('(min-width: 900px) and (hover: hover)')
     if (!mq.matches) return
 
     const measure = () => {
@@ -55,17 +54,9 @@ export function PortfolioNavigation() {
       const dx = Math.max(rect.left - e.clientX, 0, e.clientX - rect.right)
       const dy = Math.max(rect.top - e.clientY, 0, e.clientY - rect.bottom)
       const dist = Math.hypot(dx, dy)
-      if (dist < 90) {
-        if (collapseTimer.current) { clearTimeout(collapseTimer.current); collapseTimer.current = null }
-        setExpanded(true)
-      } else if (!collapseTimer.current) {
-        collapseTimer.current = setTimeout(() => { setExpanded(false); collapseTimer.current = null }, 400)
-      }
+      setExpanded(dist < 40)
     }
-    const onPointerLeave = () => {
-      if (collapseTimer.current) clearTimeout(collapseTimer.current)
-      collapseTimer.current = setTimeout(() => { setExpanded(false); collapseTimer.current = null }, 400)
-    }
+    const onPointerLeave = () => setExpanded(false)
 
     document.addEventListener('pointermove', onPointerMove, { passive: true })
     document.addEventListener('pointerleave', onPointerLeave)
@@ -73,7 +64,6 @@ export function PortfolioNavigation() {
       window.removeEventListener('resize', measure)
       document.removeEventListener('pointermove', onPointerMove)
       document.removeEventListener('pointerleave', onPointerLeave)
-      if (collapseTimer.current) clearTimeout(collapseTimer.current)
     }
   }, [])
   /* === FIN NAV PROXIMIDAD === */
