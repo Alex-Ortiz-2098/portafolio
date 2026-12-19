@@ -4,10 +4,12 @@
 import { Check, Palette } from 'lucide-react'
 import { useEffect, useRef, useState, type KeyboardEvent } from 'react'
 
-type Tema = 'noche'
+type Tema = 'noche' | 'bosque' | 'bosque-noche'
 
 const TEMAS: { id: Tema; nombre: string }[] = [
   { id: 'noche', nombre: 'Noche' },
+  { id: 'bosque', nombre: 'Bosque' },
+  { id: 'bosque-noche', nombre: 'Bosque nocturno' },
 ]
 
 export function ThemeSwitcher() {

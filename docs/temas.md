@@ -1,11 +1,8 @@
 # Temas visuales
 
-Los temas Forest/Bosque y Forest Dark/Bosque nocturno fueron retirados de la
-interfaz activa para mantener una selección más simple.
-
 ## Bosque
 
-Paleta guardada para una futura recuperación:
+Paleta disponible desde el selector de temas:
 
 - Fondo oscuro: `#0F2A24`
 - Fondo claro: `#F2EBDD`
@@ -18,7 +15,7 @@ Paleta guardada para una futura recuperación:
 
 ## Bosque nocturno
 
-Paleta guardada para una futura recuperación:
+Paleta disponible desde el selector de temas:
 
 - Fondo oscuro: `#08130F`
 - Fondo claro: `#0F2A24`
@@ -31,8 +28,6 @@ Paleta guardada para una futura recuperación:
 - Acento de navegación: `#E9B44C`
 - Vidrio RGB: `242,235,221`
 
-## Restauración futura
-
-Para restaurar estas opciones se debe recuperar el tipo `Tema`, el tema en
-`TEMAS`, la regla `html[data-tema='...']`, los estilos de las opciones y los
-puntos móviles correspondientes.
+Las opciones Bosque y Bosque nocturno están disponibles junto con Marea
+(predeterminado) y Noche. Se pueden seleccionar desde el control de temas en
+escritorio y móvil.
