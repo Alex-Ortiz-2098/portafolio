@@ -27,13 +27,19 @@ const links = [
 
 export function PortfolioNavigation() {
   const [active, setActive] = useState('inicio')
+
+  useEffect(() => {
+    window.dispatchEvent(new CustomEvent('portfolio:section-change', { detail: active }))
+  }, [active])
   /* === INICIO NAV PROXIMIDAD === */
   const desktopNavRef = useRef<HTMLElement>(null)
   const [expanded, setExpanded] = useState(false)
   const normalRectRef = useRef<{ left: number; top: number; right: number; bottom: number } | null>(null)
 
   useEffect(() => {
-    const mq = window.matchMedia('(min-width: 900px) and (hover: hover)')
+    // Ajustado para modo ordenador: 731px debería activar modo desktop
+    // Usando solo min-width sin hover para que funcione en cualquier dispositivo con suficiente ancho
+    const mq = window.matchMedia('(min-width: 700px)')
     if (!mq.matches) return
 
     const measure = () => {

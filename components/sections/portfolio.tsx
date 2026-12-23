@@ -6,6 +6,7 @@ import { AboutGallery } from './about-gallery'
 import { ContactDetails, contactInfo } from './contact-details'
 import { ContactForm } from './contact-form'
 import { PortfolioNavigation } from '../layout/portfolio-navigation'
+import { DotMatrixPreloader } from '../layout/dot-matrix-preloader'
 import { ThemeSwitcher } from '../layout/theme-switcher'
 import { ProjectShowcase } from './project-showcase'
 import { Timeline } from './timeline'
@@ -28,8 +29,15 @@ function HeroCopy() {
   const [roleFading, setRoleFading] = useState(false)
   const [typedDescription, setTypedDescription] = useState('')
   const [isTyping, setIsTyping] = useState(false)
+  const [entryCount, setEntryCount] = useState(0)
 
   useEffect(() => {
+    const onPreloaderDone = () => setEntryCount((count) => count + 1)
+  }, [])
+
+  useEffect(() => {
+    if (entryCount === 0) return
+
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
       setTypedDescription(HERO_DESCRIPTION)
       return
@@ -85,17 +93,23 @@ function HeroCopy() {
       if (roleFadeTimer !== undefined) clearTimeout(roleFadeTimer)
       if (typingTimer !== undefined) clearTimeout(typingTimer)
     }
-  }, [])
+  }, [entryCount])
+
+  const renderWords = (text: string) => text.split(/(\s+)/).map((part, index) => (
+    /\s/.test(part)
+      ? part
+      : <span className="hero-word" key={`${entryCount}-${index}`}>{part}</span>
+  ))
 
   return <>
     <p className="hero-roles hero-enter" aria-label={HERO_ROLES[roleIndex]}>
       <span className="hero-role-measure" aria-hidden="true">{HERO_ROLES[HERO_ROLES.length - 1]}</span>
-      <span className={`hero-role-current${roleFading ? ' is-fading' : ''}`} aria-hidden="true">{HERO_ROLES[roleIndex]}</span>
+      <span className={`hero-role-current${roleFading ? ' is-fading' : ''}`} aria-hidden="true">{renderWords(HERO_ROLES[roleIndex])}</span>
     </p>
     <p className="hero-description hero-enter" aria-label={HERO_DESCRIPTION} aria-live="off">
       <span className="hero-description-measure" aria-hidden="true">{HERO_DESCRIPTION}</span>
       <span className="hero-description-typed" aria-hidden="true">
-        {typedDescription}
+        {renderWords(typedDescription)}
         {isTyping && <span className="hero-typing-cursor" />}
       </span>
     </p>
@@ -217,7 +231,8 @@ export default function Portfolio() {
     }
   }, [])
 
-  return <main>
+  return <main className="hero-intro-ready">
+    <DotMatrixPreloader />
     <DebugOverlay />
     <ThemeSwitcher />
     <PortfolioNavigation />
@@ -226,7 +241,11 @@ export default function Portfolio() {
       <div className="hero-glow" aria-hidden="true" />
       <div className="hero-content">
         <span className="hero-greeting hero-enter">HOLA, SOY</span>
-        <h1 className="hero-enter">Alex<br/><span>Ortiz</span></h1>
+        <h1 className="hero-name" aria-label="Alex Ortiz">
+          <span className="hero-name-line" aria-hidden="true">{Array.from('Alex', (letter, index) => <span className="hero-name-letter" key={`alex-${index}`}>{letter}</span>)}</span>
+          <br />
+          <span className="hero-name-line" aria-hidden="true">{Array.from('Ortiz', (letter, index) => <span className="hero-name-letter" key={`ortiz-${index}`}>{letter}</span>)}</span>
+        </h1>
         <HeroCopy />
         <div className="hero-actions hero-enter"><a className="button button-primary" href="#contacto">Conectemos <ArrowUpRight size={17}/></a><a className="button button-outline" href="/CV__Alex_Ortiz_2026.pdf" download>Descargar CV <ArrowDown size={16}/></a></div>
       </div>
