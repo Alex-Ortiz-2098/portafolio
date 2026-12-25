@@ -3,7 +3,7 @@
 import { useEffect, useRef } from 'react'
 
 const VELOCIDAD = 1.5
-const UNA_VEZ = true
+const PRELOADER_ONCE = false
 const FONDO = '#ece3d6'
 const PUNTOS = '#15213f'
 
@@ -36,14 +36,16 @@ export function DotMatrixPreloader() {
     const forcePreloader = new URLSearchParams(window.location.search).get('preloader') === '1'
     if (!forcePreloader && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
       canvasRef.current?.remove()
+      window.dispatchEvent(new CustomEvent('preloader:done'))
       return
     }
     try {
-      if (!forcePreloader && UNA_VEZ && window.sessionStorage.getItem('preloader')) {
+      if (!forcePreloader && PRELOADER_ONCE && window.sessionStorage.getItem('preloader')) {
         canvasRef.current?.remove()
+        window.dispatchEvent(new CustomEvent('preloader:done'))
         return
       }
-      window.sessionStorage.setItem('preloader', '1')
+      if (PRELOADER_ONCE) window.sessionStorage.setItem('preloader', '1')
     } catch {
       // ignore storage errors
     }
@@ -114,7 +116,12 @@ export function DotMatrixPreloader() {
       const t = ((ahora - inicio) / 1000) * VELOCIDAD
       if (t >= 5.8) {
         cv.remove()
+        window.dispatchEvent(new CustomEvent('preloader:done'))
         return
+      }
+
+      if (t >= 4.2 && cv.style.backgroundColor !== 'transparent') {
+        cv.style.backgroundColor = 'transparent'
       }
 
       const s = window.devicePixelRatio || 1
@@ -162,7 +169,7 @@ export function DotMatrixPreloader() {
       ref={canvasRef}
       role="img"
       aria-label="Bienvenido"
-      style={{ position: 'fixed', inset: 0, width: '100%', height: '100%', zIndex: 9999, pointerEvents: 'none' }}
+      style={{ position: 'fixed', inset: 0, width: '100%', height: '100%', zIndex: 9999, pointerEvents: 'none', backgroundColor: FONDO }}
     />
   )
 }
