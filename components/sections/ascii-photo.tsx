@@ -8,6 +8,8 @@ const ACENTO = '#ff6b5b'
 const COLS = 80
 const FILAS = 80
 const RAMPA = ' .,:;i1tfLCG08@'
+const REPEAT_MS = 15000
+const ASCII_HOLD_MS = 1000
 
 const limitar = (x: number) => Math.max(0, Math.min(1, x))
 const azar = (n: number) => {
@@ -32,7 +34,22 @@ export function AsciiPhoto({
 
     let obs: IntersectionObserver | null = null
     let raf = 0
+    let cycleTimer: ReturnType<typeof setTimeout> | null = null
     let cancelled = false
+    let inView = false
+    let started = false
+    let phase: 'intro' | 'photo' | 'to-ascii' | 'hold-ascii' | 'to-photo' = 'intro'
+
+    const clearCycle = () => {
+      if (cycleTimer) {
+        clearTimeout(cycleTimer)
+        cycleTimer = null
+      }
+      if (raf) {
+        cancelAnimationFrame(raf)
+        raf = 0
+      }
+    }
 
     const foto = new Image()
     foto.onerror = () => console.warn('Transición ASCII: no se pudo cargar', foto.src)
@@ -73,8 +90,80 @@ export function AsciiPhoto({
       lum = lum.map((v) => limitar((v - min) / (max - min || 1)))
 
       const quieto = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-      let t0: number | null = null
 
+      const drawAsciiAndClip = (barrido: number) => {
+        const corte = barrido * 1.2 - 0.1
+        g.fillStyle = FONDO
+        g.fillRect(0, 0, W, H)
+        g.textAlign = 'center'
+        g.font = 'bold 13px monospace'
+        for (let y = 0; y < FILAS; y++) {
+          for (let x = 0; x < COLS; x++) {
+            const i = y * COLS + x
+            const diag = (x / COLS + y / FILAS) / 2
+            if (corte > diag) continue
+            const borde = barrido > 0 && diag - corte < 0.06
+            const n = (lum[i] * (RAMPA.length - 1) + 0.5) | 0
+            g.fillStyle = borde ? ACENTO : TEXTO
+            g.globalAlpha = 0.35 + lum[i] * 0.65
+            g.fillText(RAMPA[n], (x + 0.5) * cw, (y + 0.8) * ch)
+          }
+        }
+        g.globalAlpha = 1
+        if (barrido > 0) {
+          const e = corte * 2
+          g.save()
+          g.beginPath()
+          g.moveTo(0, 0)
+          g.lineTo(e * W, 0)
+          g.lineTo(0, e * H)
+          g.clip()
+          g.drawImage(foto, fx, fy, fw, fh)
+          g.restore()
+        }
+      }
+
+      const scheduleNextCycle = () => {
+        if (cancelled || quieto || !inView || document.hidden) return
+        clearCycle()
+        phase = 'photo'
+        cycleTimer = setTimeout(() => {
+          if (cancelled || !inView || document.hidden) return
+          phase = 'to-ascii'
+          let tStart: number | null = null
+          const stepToAscii = (now: number) => {
+            if (cancelled || !inView || document.hidden) return
+            tStart ??= now
+            const p = limitar((now - tStart) / 1000)
+            drawAsciiAndClip(1 - p)
+            if (p < 1) {
+              raf = requestAnimationFrame(stepToAscii)
+            } else {
+              phase = 'hold-ascii'
+              cycleTimer = setTimeout(() => {
+                if (cancelled || !inView || document.hidden) return
+                phase = 'to-photo'
+                let tBack: number | null = null
+                const stepToPhoto = (now2: number) => {
+                  if (cancelled || !inView || document.hidden) return
+                  tBack ??= now2
+                  const p2 = limitar((now2 - tBack) / 1400)
+                  drawAsciiAndClip(p2)
+                  if (p2 < 1) {
+                    raf = requestAnimationFrame(stepToPhoto)
+                  } else {
+                    scheduleNextCycle()
+                  }
+                }
+                raf = requestAnimationFrame(stepToPhoto)
+              }, ASCII_HOLD_MS)
+            }
+          }
+          raf = requestAnimationFrame(stepToAscii)
+        }, REPEAT_MS)
+      }
+
+      let t0: number | null = null
       const cuadro = (ahora: number) => {
         if (cancelled) return
         t0 ??= ahora
@@ -119,20 +208,45 @@ export function AsciiPhoto({
           g.drawImage(foto, fx, fy, fw, fh)
           g.restore()
         }
-        if (barrido < 1) raf = requestAnimationFrame(cuadro)
+        if (barrido < 1) {
+          raf = requestAnimationFrame(cuadro)
+        } else {
+          scheduleNextCycle()
+        }
       }
+
+      const onVisibility = () => {
+        if (document.hidden) {
+          clearCycle()
+        } else if (started && inView && !quieto && phase !== 'intro') {
+          drawAsciiAndClip(1)
+          scheduleNextCycle()
+        }
+      }
+      document.addEventListener('visibilitychange', onVisibility)
 
       obs = new IntersectionObserver(
         ([entrada]) => {
-          if (!entrada.isIntersecting) return
-          obs?.disconnect()
-          caja.textContent = ''
-          caja.appendChild(cv)
-          raf = requestAnimationFrame(cuadro)
+          inView = entrada.isIntersecting
+          if (inView && !started) {
+            started = true
+            caja.textContent = ''
+            caja.appendChild(cv)
+            raf = requestAnimationFrame(cuadro)
+          } else if (!inView) {
+            if (phase !== 'intro') clearCycle()
+          } else if (started && !quieto && phase !== 'intro') {
+            drawAsciiAndClip(1)
+            scheduleNextCycle()
+          }
         },
         { threshold: 0.4 }
       )
       obs.observe(caja)
+
+      return () => {
+        document.removeEventListener('visibilitychange', onVisibility)
+      }
     }
 
     foto.src = src
@@ -140,7 +254,7 @@ export function AsciiPhoto({
     return () => {
       cancelled = true
       obs?.disconnect()
-      if (raf) cancelAnimationFrame(raf)
+      clearCycle()
     }
   }, [src, alt, initials])
 

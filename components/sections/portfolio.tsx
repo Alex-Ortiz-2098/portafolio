@@ -5,7 +5,7 @@ import { useEffect, useState } from 'react'
 import { AboutGallery } from './about-gallery'
 import { AsciiPhoto } from './ascii-photo'
 import { ContactDetails, contactInfo } from './contact-details'
-import { ContactForm } from './contact-form'
+import { ContactProposals } from './contact-proposals'
 import { PortfolioNavigation } from '../layout/portfolio-navigation'
 import { DotMatrixPreloader } from '../layout/dot-matrix-preloader'
 import { ThemeSwitcher } from '../layout/theme-switcher'
@@ -266,7 +266,7 @@ export default function Portfolio() {
 
     <section id="trayectoria" className="light-section section"><div className="container"><SectionHeading eyebrow="CADA PASO CUENTA" title="Trayectoria" subtitle="Mi recorrido y logros."/><Timeline/><div className="section-more">{contactInfo.linkedin ? <a className="button button-outline" href={contactInfo.linkedin} target="_blank" rel="noreferrer">Ver más trayectoria <ArrowUpRight size={16}/></a> : <span className="button button-outline" aria-disabled="true">Ver más trayectoria <ArrowUpRight size={16}/></span>}</div></div></section>
 
-    <section id="contacto" className="contact dark-section section"><div className="container"><div className="section-heading contact-heading reveal"><h2>Hablemos, no seas tímido/a</h2><span className="heading-line" aria-hidden="true" /></div><div className="contact-layout"><ContactDetails/><ContactForm/></div></div></section>
+    <section id="contacto" className="contact dark-section section"><ContactProposals/></section>
     <footer className="footer dark-section">© 2026 Alex Matias Ortiz. Todos los derechos reservados.</footer>
   </main>
 }

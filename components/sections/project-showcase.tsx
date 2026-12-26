@@ -4,7 +4,7 @@ import { ArrowUpRight, Code2, Eye, Layers2, LayoutTemplate, Pause, Play, Sparkle
 import { useEffect, useId, useRef, useState } from 'react'
 import type { LucideIcon } from 'lucide-react'
 
-type Project = {
+export type Project = {
   titulo: string
   subtitulo: string
   descripcion: string
@@ -17,7 +17,7 @@ type Project = {
   enlaceCodigo?: string
 }
 
-const projects: Project[] = [
+export const projects: Project[] = [
   {
     titulo: 'Folium — API REST Biblioteca', subtitulo: 'Gestión de catálogo y reservas',
     descripcion: 'API colaborativa para gestionar el catálogo y las reservas de una biblioteca, con roles de usuario y control de stock.',
